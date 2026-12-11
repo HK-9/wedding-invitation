@@ -86,8 +86,13 @@ FORM: Section proportions and motion follow the Minimalism reference; art, colou
   .letter svg,.letter img{width:100%;height:100%;object-fit:cover}
   .envelope-front{z-index:30;overflow:hidden;clip-path:polygon(0 0,50% 60%,100% 0,100% 100%,0 100%);background:linear-gradient(150deg,#987cb0 0%,#6e5489 53%,#83649c 100%)}
   .envelope-front::after{content:"";position:absolute;inset:0;clip-path:polygon(0 100%,46% 35%,54% 35%,100% 100%);background:linear-gradient(28deg,#6e5488,#9a80b1 95%)}
-  .envelope-stamp{position:absolute;z-index:31;display:grid;place-items:center;top:75.9%;left:50%;translate:-50% -50%;width:17%;aspect-ratio:1;border:3px double #6f4f33;border-radius:50% 47% 50% 46%;background:#dfbf92;color:#69462f;box-shadow:0 4px 7px #3b2a46a0}
-  .envelope-stamp svg{width:62%;overflow:visible}
+  /* Shiny gold wax seal: warm radial gold, embossed inner ring, glossy highlight and a slow sheen. */
+  .envelope-stamp{position:absolute;z-index:31;display:grid;place-items:center;top:75.9%;left:50%;translate:-50% -50%;width:17%;aspect-ratio:1;overflow:hidden;border-radius:50% 46% 52% 47%/48% 52% 47% 51%;
+    background:radial-gradient(circle at 32% 26%,#fff6d2 0,#f4d886 13%,#dcae4c 36%,#b98a31 62%,#8d6322 86%,#6f4c18 100%);
+    box-shadow:inset 0 0 0 2px #f7df9f8c,inset 0 -4px 7px #5a3c1199,inset 0 3px 5px #fff5cf80,0 4px 8px #3b2a46a6,0 1px 1px #3b2a4666}
+  .envelope-stamp::before{content:"";position:absolute;inset:10%;border-radius:50%;border:1.5px solid #8d6322;box-shadow:0 0 0 1px #fbe7ae99,inset 0 0 0 1px #fbe7ae66,inset 0 2px 6px #6f4c1855}
+  .envelope-stamp::after{content:"";position:absolute;inset:-25%;background:linear-gradient(115deg,transparent 42%,#fffbe8b3 50%,transparent 58%);translate:-75% 0;pointer-events:none;z-index:2}
+  .envelope-stamp svg{position:relative;z-index:1;width:62%;overflow:visible;filter:drop-shadow(0 1px 0 #fff3c899) drop-shadow(0 -1px 0 #5a3c1166)}
   .stamp-heart{fill:#e8789f;stroke:#fff3f6;stroke-width:1.2;transform-box:fill-box;transform-origin:50% 60%}
   .hero-heading{margin-top:24%;width:100%}
   .hero h1{position:relative;display:flex;flex-direction:column;align-items:center;gap:19px}
@@ -364,8 +369,10 @@ FORM: Section proportions and motion follow the Minimalism reference; art, colou
     .gift-sparkle.s2{animation-delay:.6s}.gift-sparkle.s3{animation-delay:1.2s}.gift-sparkle.s4{animation-delay:1.7s}
     .gift-hint{animation:hint-pulse 2s ease-in-out infinite paused}
     .stamp-heart{animation:heartbeat 1.6s ease-in-out infinite paused}
+    .envelope-stamp::after{animation:seal-shine 5s ease-in-out 1s infinite paused}
+    @keyframes seal-shine{0%{translate:-75% 0}40%,100%{translate:75% 0}}
     @keyframes heartbeat{0%,40%,100%{transform:scale(1);opacity:.88}14%{transform:scale(1.18);opacity:1}26%{transform:scale(1.04);opacity:.94}32%{transform:scale(1.14);opacity:1}}
-    .atmosphere-live .stamp-heart,    .atmosphere-live .motes svg,.atmosphere-live .float,.hero.atmosphere-live:not(.photo-opening) .letter,.atmosphere-live .gift-bob,.atmosphere-live .gift-shadow,.atmosphere-live .gift-sparkle,.atmosphere-live .gift-hint{animation-play-state:running}
+    .atmosphere-live .envelope-stamp::after,.atmosphere-live .stamp-heart,.atmosphere-live .motes svg,.atmosphere-live .float,.hero.atmosphere-live:not(.photo-opening) .letter,.atmosphere-live .gift-bob,.atmosphere-live .gift-shadow,.atmosphere-live .gift-sparkle,.atmosphere-live .gift-hint{animation-play-state:running}
     .gift:is(:hover,:focus-visible) .gift-box{animation:box-pop .7s cubic-bezier(.34,1.56,.64,1) forwards}
     .gift:is(:hover,:focus-visible) .d1{animation:decor-fly 1.6s ease-in-out infinite;--fx:-6px;--fy:-28px;--tx:-14px;--ty:-55px}
     .gift:is(:hover,:focus-visible) .d2{animation:decor-fly 1.8s ease-in-out .15s infinite;--fx:6px;--fy:-30px;--tx:14px;--ty:-60px}
@@ -431,9 +438,18 @@ FORM: Section proportions and motion follow the Minimalism reference; art, colou
       <path d="M59 37q3 2 6-1m26 0q3 3 6 1M37 72q8-11 1-19m81 19q-8-11-1-19" fill="none" stroke="var(--cat-detail,#eee1ef)" stroke-width="1.5" stroke-linecap="round"/>
     </symbol>
     <symbol id="cat-pair-stamp" viewBox="0 0 156 89">
-      <path d="M4 72c-2 12 20 13 28 5m120-5c2 12-20 13-28 5" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
-      <path d="M17 76c-4-14 4-23 13-31 6-7 7-10 6-16l-2-14 13 8 9 0 9-11 0 15c7 5 7 13 3 19-4 5-10 6-15 6l-4 21c7 1 7 7 1 8H25c-4 0-7-2-8-5Zm122 0c4-14-4-23-13-31-6-7-7-10-6-16l2-14-13 8-9 0-9-11v15c-7 5-7 13-3 19 4 5 10 6 15 6l4 21c-7 1-7 7-1 8h25c4 0 7-2 8-5Z" fill="currentColor"/>
-      <path d="M59 37q3 2 6-1m26 0q3 3 6 1M37 72q8-11 1-19m81 19q-8-11-1-19" fill="none" stroke="var(--cat-detail,#eee1ef)" stroke-width="1.5" stroke-linecap="round"/>
+      <defs><clipPath id="stamp-cat-left"><path d="M17 76c-4-14 4-23 13-31 6-7 7-10 6-16l-2-14 13 8 9 0 9-11 0 15c7 5 7 13 3 19-4 5-10 6-15 6l-4 21c7 1 7 7 1 8H25c-4 0-7-2-8-5Z"/></clipPath></defs>
+      <g fill="none" stroke-linecap="round">
+        <path d="M4 72c-2 12 20 13 28 5M152 72c2 12-20 13-28 5" stroke="#5a3b12" stroke-width="8"/>
+        <path d="M4 72c-2 12 20 13 28 5" stroke="#e8893c" stroke-width="5"/>
+        <path d="M152 72c2 12-20 13-28 5" stroke="#fffaf1" stroke-width="5"/>
+      </g>
+      <!-- Left cat: white with orange patches; right cat: white. -->
+      <path d="M17 76c-4-14 4-23 13-31 6-7 7-10 6-16l-2-14 13 8 9 0 9-11 0 15c7 5 7 13 3 19-4 5-10 6-15 6l-4 21c7 1 7 7 1 8H25c-4 0-7-2-8-5Z" fill="#fffaf1"/>
+      <g clip-path="url(#stamp-cat-left)" fill="#e8893c"><ellipse cx="49" cy="20" rx="21" ry="10"/><ellipse cx="25" cy="60" rx="12" ry="15"/><circle cx="40" cy="38" r="6"/></g>
+      <path d="M139 76c4-14-4-23-13-31-6-7-7-10-6-16l2-14-13 8-9 0-9-11v15c-7 5-7 13-3 19 4 5 10 6 15 6l4 21c-7 1-7 7-1 8h25c4 0 7-2 8-5Z" fill="#fffaf1"/>
+      <path d="M17 76c-4-14 4-23 13-31 6-7 7-10 6-16l-2-14 13 8 9 0 9-11 0 15c7 5 7 13 3 19-4 5-10 6-15 6l-4 21c7 1 7 7 1 8H25c-4 0-7-2-8-5Zm122 0c4-14-4-23-13-31-6-7-7-10-6-16l2-14-13 8-9 0-9-11v15c-7 5-7 13-3 19 4 5 10 6 15 6l4 21c-7 1-7 7-1 8h25c4 0 7-2 8-5Z" fill="none" stroke="#5a3b12" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M59 37q3 2 6-1m26 0q3 3 6 1M37 72q8-11 1-19m81 19q-8-11-1-19" fill="none" stroke="#5a3b12" stroke-width="1.8" stroke-linecap="round"/>
     </symbol>
     <symbol id="star" viewBox="0 0 24 24"><path d="M12 0c1.7 7.4 4.7 10.3 12 12-7.3 1.7-10.3 4.6-12 12C10.3 16.6 7.3 13.7 0 12 7.3 10.3 10.3 7.4 12 0Z" fill="currentColor"/></symbol>
     <symbol id="ornament" viewBox="0 0 66 23"><path d="M2 14c10-7 18-7 27 1m35-1c-10-7-18-7-27 1M15 10Q11 3 6 5q0 5 9 5m36 0q4-7 9-5 0 5-9 5" fill="none" stroke="currentColor"/><use href="#star" x="28" y="4" width="10" height="10"/></symbol>
