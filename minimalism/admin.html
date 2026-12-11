@@ -70,9 +70,32 @@
   /* App shell */
   .topbar{position:sticky;top:0;z-index:20;background:var(--light);border-bottom:1px solid var(--line-soft)}
   .topbar-inner{display:flex;align-items:center;gap:1rem 1.5rem;flex-wrap:wrap;max-width:1120px;margin:0 auto;padding:.75rem 1.25rem}
-  .brand{display:grid;margin-right:auto;min-width:0}
+  .brand{display:flex;align-items:center;gap:.75rem;margin-right:auto;min-width:0}
+  .brand-text{display:grid;min-width:0}
   .brand small{font-size:.75rem;color:var(--ink-soft)}
   .brand strong{font-family:var(--serif);font-size:1.375rem;font-weight:400;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* Wax seal carrying the couple's initials; it presses down on save. */
+  .wax{position:relative;flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;color:#fff8ec;font-family:var(--serif);font-size:.9375rem;letter-spacing:.02em;white-space:nowrap;
+    background:radial-gradient(circle at 34% 30%,#d9b77c,var(--gold) 46%,#8e6a33 100%);box-shadow:inset 0 0 0 3px #ffffff1f,inset 0 -2px 4px #5a3f1640,0 3px 6px -2px #46345766}
+  .wax::before{content:"";position:absolute;inset:5px;border:1px dashed #fff8ec80;border-radius:50%}
+  .wax i{font-style:italic;font-size:.75em;margin:0 .05em;opacity:.85}
+  .wax::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--gold);opacity:0;pointer-events:none}
+  .wax.pressed{animation:wax-press .42s cubic-bezier(.2,.8,.2,1)}
+  .wax.pressed::after{animation:wax-ring .6s cubic-bezier(.2,.8,.2,1)}
+  @keyframes wax-press{0%{transform:scale(1)}35%{transform:scale(.86) rotate(-6deg)}100%{transform:scale(1) rotate(0)}}
+  @keyframes wax-ring{0%{opacity:.55;transform:scale(.9)}100%{opacity:0;transform:scale(1.55)}}
+  .ready{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1rem;padding:1.25rem 1.5rem;border-radius:12px;background:var(--ink);color:var(--cream)}
+  .ready .wax{width:52px;height:52px;font-size:1.0625rem}
+  .ready-text{flex:1 1 240px;min-width:0}
+  .ready-text h2{color:#fff;margin-bottom:.25rem}
+  .ready-text p{font-size:.875rem;color:#e9def0;overflow-wrap:anywhere}
+  .ready-text a{color:#fff}
+  .ready .btn{background:var(--cream);border-color:var(--cream);color:var(--ink)}
+  .ready .btn:hover{background:#fff;border-color:#fff}
+  .ready .btn.quiet{background:transparent;color:var(--cream);border-color:#f4ece466}
+  .ready .btn.quiet:hover{background:#ffffff14;border-color:var(--cream)}
+  .is-new,.is-new td{background:#fffaf1}
+  .new-tag{display:inline-block;margin-left:.5rem;padding:.05rem .5rem;border-radius:999px;background:#f6ecd9;color:#7a5a24;font-size:.6875rem;font-weight:600;vertical-align:1px}
   .tabs{display:flex;gap:.25rem;order:3;width:100%}
   @media (min-width:760px){.tabs{order:0;width:auto}}
   .tabs button{min-height:36px;padding:.35rem .9rem;border:0;border-radius:999px;background:transparent;font-size:.875rem;font-weight:600;color:var(--ink-soft)}
@@ -186,7 +209,7 @@
 <div id="app" hidden>
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="brand"><small>Invitation editor</small><strong id="brand-names">Your wedding</strong></div>
+      <div class="brand"><span class="wax" id="wax" aria-hidden="true">&amp;</span><span class="brand-text"><small id="brand-note">Invitation editor</small><strong id="brand-names">Your wedding</strong></span></div>
       <div class="tabs" role="tablist" aria-label="Editor sections">
         <button type="button" role="tab" id="tab-details" aria-controls="view-details" aria-selected="true">Details</button>
         <button type="button" role="tab" id="tab-replies" aria-controls="view-replies" aria-selected="false" tabindex="-1">Replies<span class="badge" id="reply-count" hidden></span></button>
@@ -214,6 +237,15 @@
       </ol>
     </nav>
     <form class="panel-stack" id="details-form" novalidate>
+      <section class="ready" id="ready" aria-labelledby="h-ready" hidden>
+        <span class="wax" id="ready-wax" aria-hidden="true">&amp;</span>
+        <div class="ready-text">
+          <h2 id="h-ready">Ready for guests</h2>
+          <p>Preview notes are off. Share your invitation: <a id="ready-link" target="_blank" rel="noopener"></a></p>
+        </div>
+        <button type="button" class="btn small" id="copy-link">Copy link</button>
+        <button type="button" class="btn quiet small" id="ready-close">Done</button>
+      </section>
       <section class="panel" id="sec-couple" aria-labelledby="h-couple">
         <div class="panel-head"><div><h2 id="h-couple">Couple &amp; wording</h2><p>Names appear on the cover, the envelope, and the page title.</p></div></div>
         <div class="row two">
@@ -478,7 +510,31 @@
     }
     renderColors(); renderSchedule(); renderEnvelope(); renderGallery(); renderMusic(); renderBrand();
   }
+  function initials() {
+    const letters = draft.names.map((name) => (name.trim().match(/\p{L}/u) || [''])[0].toUpperCase());
+    return letters.every(Boolean) ? letters : null;
+  }
+  function paintSeal(seal) {
+    const pair = initials();
+    if (!pair) { seal.textContent = '&'; return; }
+    const amp = document.createElement('i'); amp.textContent = '&';
+    seal.replaceChildren(pair[0], amp, pair[1]);
+  }
+  function daysToGo() {
+    const zone = validZone(draft.timeZone) ? draft.timeZone : 'UTC';
+    const local = times['ceremony.starts'] || times['reception.starts'];
+    if (!local) return 'Invitation editor';
+    const venueToday = isoToLocal(new Date().toISOString(), zone).slice(0, 10);
+    const days = Math.round((Date.parse(local.slice(0, 10)) - Date.parse(venueToday)) / 86400000);
+    if (Number.isNaN(days)) return 'Invitation editor';
+    if (days > 1) return `${days.toLocaleString()} days to go`;
+    if (days === 1) return 'Tomorrow’s the day';
+    if (days === 0) return 'Today’s the day';
+    return 'Married, congratulations';
+  }
   function renderBrand() {
+    paintSeal($('wax'));
+    $('brand-note').textContent = daysToGo();
     const names = draft.names.filter(Boolean);
     $('brand-names').textContent = names.length ? names.join(' & ') : 'Your wedding';
     document.title = `${names.length ? names.join(' & ') + ' · ' : ''}Invitation editor`;
@@ -575,6 +631,7 @@
     } else if (input.dataset.time) {
       times[input.dataset.time] = input.value;
       input.removeAttribute('aria-invalid');
+      renderBrand();
       markDirty();
     }
   });
@@ -708,9 +765,27 @@
       if (removeError) console.warn('Unused files could not be removed:', removeError);
     }
     sessionUploads.clear();
+    const wentLive = saved.preview && !details.preview;
     saved = normalise(details);
     setStatus('ok', `Saved at ${new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})}. The card is updated.`);
+    $('wax').classList.remove('pressed'); void $('wax').offsetWidth; $('wax').classList.add('pressed');
+    if (wentLive) showReady();
   }
+  const cardUrl = () => new URL('./', location.href).href;
+  function showReady() {
+    paintSeal($('ready-wax'));
+    $('ready-link').href = $('ready-link').textContent = cardUrl();
+    $('ready').hidden = false;
+    $('ready').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center'});
+    $('copy-link').focus({preventScroll: true});
+  }
+  $('wax').addEventListener('animationend', (event) => { if (event.animationName === 'wax-press') $('wax').classList.remove('pressed'); });
+  $('copy-link').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(cardUrl()); $('copy-link').textContent = 'Link copied'; }
+    catch { getSelection().selectAllChildren($('ready-link')); $('copy-link').textContent = 'Press Ctrl+C to copy'; }
+    setTimeout(() => { $('copy-link').textContent = 'Copy link'; }, 2400);
+  });
+  $('ready-close').addEventListener('click', () => { $('ready').hidden = true; });
   $('save').addEventListener('click', save);
   $('discard').addEventListener('click', () => {
     if (!confirm('Undo all unsaved changes?')) return;
@@ -753,12 +828,23 @@
   /* ---------- Replies ---------- */
   const when = (iso) => new Date(iso).toLocaleString([], {day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'});
   let rsvps = [];
+  // Replies newer than the last time the Replies tab was opened get a "New" tag.
+  const SEEN_KEY = 'lavender-replies-seen';
+  let seenCutoff = null;
+  try { seenCutoff = Date.parse(localStorage.getItem(SEEN_KEY)) || 0; } catch { seenCutoff = 0; }
+  const isNew = (iso) => Date.parse(iso) > seenCutoff;
+  const newTag = () => Object.assign(document.createElement('span'), {className: 'new-tag', textContent: 'New'});
+  function markRepliesSeen() {
+    try { localStorage.setItem(SEEN_KEY, new Date().toISOString()); } catch {}
+    $('reply-count').hidden = true;
+  }
   async function loadReplies() {
     const [rsvpResult, wishResult] = await Promise.all([
       db.from('rsvps').select('id,name,attending,created_at').order('created_at', {ascending: false}),
       db.from('wishes').select('id,name,message,created_at').order('created_at', {ascending: false})
     ]);
     renderRsvps(rsvpResult); renderWishes(wishResult);
+    if (!rsvpResult.error && !wishResult.error) markRepliesSeen();
   }
   function errorNote(text) { const p = document.createElement('p'); p.className = 'message error'; p.textContent = text; return p; }
   function renderRsvps({data, error}) {
@@ -766,7 +852,6 @@
     rsvps = data;
     $('export-rsvps').disabled = !data.length;
     const yes = data.filter((r) => r.attending).length;
-    $('reply-count').textContent = data.length; $('reply-count').hidden = !data.length;
     $('rsvp-summary').hidden = !data.length;
     $('rsvp-summary').innerHTML = `<span><b>${yes}</b>attending</span><span><b>${data.length - yes}</b>can’t make it</span>`;
     if (!data.length) {
@@ -780,7 +865,8 @@
     const body = table.createTBody();
     for (const rsvp of data) {
       const row = body.insertRow();
-      row.insertCell().textContent = rsvp.name;
+      const who = row.insertCell(); who.textContent = rsvp.name;
+      if (isNew(rsvp.created_at)) { row.className = 'is-new'; who.append(newTag()); }
       const pill = document.createElement('span'); pill.className = rsvp.attending ? 'pill-yes' : 'pill-no'; pill.textContent = rsvp.attending ? 'Attending' : 'Can’t attend';
       row.insertCell().append(pill);
       row.insertCell().textContent = when(rsvp.created_at);
@@ -809,6 +895,7 @@
       const li = document.createElement('li');
       const head = document.createElement('header');
       const name = document.createElement('strong'); name.textContent = wish.name;
+      if (isNew(wish.created_at)) { li.className = 'is-new'; name.append(newTag()); }
       const time = document.createElement('time'); time.dateTime = wish.created_at; time.textContent = when(wish.created_at);
       const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'btn danger small'; remove.textContent = 'Delete';
       remove.setAttribute('aria-label', `Delete wish from ${wish.name}`);
@@ -893,9 +980,13 @@
     render();
     setStatus('saved', 'All changes saved');
     showOnly('app');
-    db.from('rsvps').select('id', {count: 'exact', head: true}).then(({count}) => {
-      if (count) { $('reply-count').textContent = count; $('reply-count').hidden = false; }
-    });
+    const since = new Date(seenCutoff).toISOString();
+    Promise.all(['rsvps', 'wishes'].map((table) => db.from(table).select('id', {count: 'exact', head: true}).gt('created_at', since)))
+      .then((results) => {
+        const fresh = results.reduce((sum, {count}) => sum + (count || 0), 0);
+        $('reply-count').textContent = fresh; $('reply-count').hidden = !fresh;
+        $('reply-count').title = `${fresh} new ${fresh === 1 ? 'reply' : 'replies'} since your last visit`;
+      });
   }
   start();
 </script>
