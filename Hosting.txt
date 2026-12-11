@@ -1,0 +1,22 @@
+Wedding reception invitation: editing and hosting
+
+1. Open index.html in a text editor. Replace "Name One" and "Name Two",
+   then fill in the bracketed date, time (include AM/PM and the time zone if
+   needed), venue, and address. Remove the line containing "Template preview".
+
+2. To add directions or RSVP, find the comment that starts with "Optional:".
+   Replace the example URLs with your actual map and RSVP destinations, then
+   remove the surrounding HTML comment and any link you won't use. Guests
+   can RSVP through the service you link; the invitation itself does not
+   store replies.
+
+3. Open index.html in a browser to preview it. Upload the file as index.html
+   to any static host. For GitHub Pages, place it in the root of your chosen
+   repository branch, then select that branch and / (root) under Settings >
+   Pages > Build and deployment > Deploy from a branch. Open the published
+   URL on your phone and check any links before sharing it with guests.
+
+The design is self-contained: it needs no installation, external assets, or
+server code. Nothing has been published for you. The noindex tag asks search
+engines not to list the page, but it does not prevent access by people who
+have the URL.

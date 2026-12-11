@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-11T07:46:30Z",
+  "title": "Design System: Royal Purple Reception",
+  "extensions": {
+    "shadows": [
+      { "name": "cover", "value": "0 20px 60px #130b18a8", "purpose": "Set the plum cover above the night background." },
+      { "name": "insert", "value": "0 18px 50px #130b1878", "purpose": "Lift the lavender paper insert." }
+    ],
+    "motion": [
+      { "name": "card-transition", "value": "scroll-behavior: smooth", "purpose": "Move between the two faces only when reduced motion is not requested." }
+    ],
+    "breakpoints": [
+      { "name": "compact", "value": "39rem" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Opening tab",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "A square gold tab that takes guests from the cover to the reception details.",
+      "html": "<a class=\"ds-open-card\" href=\"#reception\">Open invitation <span aria-hidden=\"true\">&#8595;</span></a>",
+      "css": ".ds-open-card{display:inline-flex;align-items:center;justify-content:center;gap:.65rem;min-height:46px;box-sizing:border-box;padding:.62rem 1.12rem;color:#201426;background:#d7b783;border:1px solid #d7b783;text-decoration:none;font:660 .8rem/1.3 system-ui,sans-serif;box-shadow:0 4px 12px #1a101e6b}.ds-open-card:hover{background:#fcf0df;border-color:#fcf0df}.ds-open-card:focus-visible{outline:2px solid #fcf0df;outline-offset:5px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "A gilded invitation after dark",
+    "overview": "Two pieces of stationery: a patterned plum cover with an original cat crest, then a quiet lavender insert with the facts.",
+    "keyCharacteristics": ["Original cat crest", "Botanical corners", "Square paper edges", "Gold opening tab"],
+    "rules": [],
+    "dos": ["Do give display type and the cat crest space in the center."],
+    "donts": ["Don't lay key text over the corner flowers or rely on ornamental graphics for event details."]
+  }
+}

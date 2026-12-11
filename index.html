@@ -1,0 +1,313 @@
+<!doctype html>
+<!--
+THESIS: A royal-purple reception invitation stamped with two cats to make it unmistakably personal.
+OWN-WORLD: Aubergine ink, antique gold ruling, mauve blooms, and a lavender paper insert.
+STORY: Guests see whose reception it is, then open the card to find the date, time, and venue.
+FIRST VIEWPORT: A botanical frame encloses an engraved cat crest, oversized names, and a small gold opening tab.
+FORM: Gilded cover and paper insert, directly chosen from the user's royal-purple reference. Original vector artwork; no template assets reused.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#201426">
+  <meta name="description" content="You're invited to our wedding reception. Open the invitation for the date, time, and venue.">
+  <title>Wedding Reception Invitation</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --night: #201426;
+      --plum: #34203d;
+      --gold: #d7b783;
+      --rule: #a7835d;
+      --cream: #fcf0df;
+      --muted: #deccdf;
+      --paper: #f0e2f0;
+      --ink: #321f39;
+      --paper-rule: #a7819e;
+      --display: "Palatino Linotype", Palatino, Georgia, serif;
+      --body: Georgia, serif;
+      --small: system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--night); color: var(--cream); font: 1rem/1.6 var(--body); }
+    h1, h2, p, dl, dd { margin: 0; }
+    a { color: inherit; }
+    :focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+    [id] { scroll-margin-block-start: 1rem; }
+    .art-library { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .cover-stage, .reception { display: grid; place-items: center; padding-inline: clamp(13px, 5vw, 72px); }
+    .cover-stage { min-height: 100svh; padding-block: 36px; }
+
+    .cover {
+      --inset: clamp(7px, 1.4vw, 15px);
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      justify-items: center;
+      align-content: center;
+      inline-size: min(100%, 53rem);
+      padding: clamp(42px, 5vw, 70px) clamp(22px, 6vw, 100px) clamp(48px, 5vw, 70px);
+      border: 1px solid var(--rule);
+      background: var(--plum) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='104' height='104' fill='none'%3E%3Cpath d='M52 5Q59 43 99 52Q58 60 52 99Q44 60 5 52Q44 44 52 5Z M54 25Q63 43 79 50Q64 56 54 75Q45 57 29 50Q44 43 54 25Z' stroke='%23e4c4a4' stroke-opacity='.055'/%3E%3Ccircle cx='52' cy='52' r='1' fill='%23e4c4a4' fill-opacity='.16'/%3E%3C/svg%3E");
+      box-shadow: 0 20px 60px #130b18a8;
+      text-align: center;
+    }
+
+    .cover::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: var(--inset);
+      border: 1px solid #d5b48462;
+      pointer-events: none;
+    }
+
+    .botanical {
+      position: absolute;
+      z-index: -1;
+      inline-size: clamp(5.2rem, 27%, 14.5rem);
+      block-size: auto;
+      pointer-events: none;
+    }
+
+    .botanical-top { inset: calc(var(--inset) - 2px) auto auto calc(var(--inset) - 2px); }
+    .botanical-bottom { inset: auto calc(var(--inset) - 2px) calc(var(--inset) - 2px) auto; transform: rotate(180deg); }
+    .corner { position: absolute; width: 20px; height: 20px; color: var(--gold); pointer-events: none; }
+    .corner-top { top: var(--inset); right: var(--inset); border-block-start: 1px solid; border-inline-end: 1px solid; }
+    .corner-bottom { bottom: var(--inset); left: var(--inset); border-block-end: 1px solid; border-inline-start: 1px solid; }
+    .corner::after { content: ""; position: absolute; width: 5px; height: 5px; background: currentColor; transform: rotate(45deg); }
+    .corner-top::after { top: 4px; right: 4px; }
+    .corner-bottom::after { bottom: 4px; left: 4px; }
+    .crest { color: var(--gold); display: block; width: clamp(150px, 23vw, 232px); height: auto; margin-block-end: 1.05rem; }
+
+    .names {
+      font: 400 clamp(2.5rem, 7.7vw, 4.8rem)/.99 var(--display);
+      letter-spacing: -.033em;
+      text-wrap: balance;
+      overflow-wrap: anywhere;
+    }
+
+    .name, .ampersand { display: block; }
+    .ampersand { color: var(--gold); font-size: .54em; font-style: italic; margin-block: .12em .22em; }
+    .divider { display: flex; align-items: center; gap: .6rem; width: 7rem; margin-block: 1.35rem 1.1rem; color: var(--gold); }
+    .divider::before, .divider::after { content: ""; flex: 1; border-block-start: 1px solid; }
+    .divider svg { width: .68rem; height: .68rem; flex: none; }
+    .occasion { color: var(--cream); font: 650 .8rem/1.55 var(--small); letter-spacing: .24em; text-transform: uppercase; }
+    .cover-copy { color: var(--muted); font-size: 1rem; margin-block: .55rem 1.65rem; }
+
+    .open-card, .detail-link {
+      min-height: 46px;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: .65rem;
+      padding: .62rem 1.12rem;
+      border: 1px solid;
+      text-align: center;
+      text-decoration: none;
+      font: 660 .8rem/1.3 var(--small);
+    }
+
+    .open-card { color: var(--night); background: var(--gold); border-color: var(--gold); box-shadow: 0 4px 12px #1a101e6b; }
+    .open-card svg { width: .85rem; height: .85rem; }
+    .open-card:hover { background: var(--cream); border-color: var(--cream); }
+    .open-card:focus-visible { outline-color: var(--cream); }
+    .template-label {
+      position: absolute;
+      inset: auto 1.4rem calc(var(--inset) + 10px);
+      color: var(--muted);
+      font: .71rem/1.5 var(--small);
+    }
+
+    .reception { min-height: 100svh; padding-block: clamp(40px, 7vw, 100px); }
+    .cover-stage:focus-visible, .reception:focus-visible { outline-offset: -3px; }
+    .insert {
+      inline-size: min(100%, 53rem);
+      position: relative;
+      padding: clamp(46px, 7vw, 94px) clamp(23px, 7vw, 82px);
+      border: 1px solid var(--paper-rule);
+      color: var(--ink);
+      color-scheme: light;
+      background: var(--paper);
+      text-align: center;
+      box-shadow: 0 18px 50px #130b1878;
+    }
+
+    .insert::before {
+      content: "";
+      position: absolute;
+      inset: clamp(7px, 1.4vw, 15px);
+      border: 1px solid var(--paper-rule);
+      pointer-events: none;
+    }
+
+    .insert-ornament { width: 78px; height: 32px; color: #825276; margin-block-end: .75rem; }
+    .insert h2 { font: 400 clamp(2.5rem, 7vw, 4.7rem)/1.01 var(--display); letter-spacing: -.035em; text-wrap: balance; }
+    .invitation-copy { margin: .92rem auto 0; max-width: 40ch; font-size: 1.125rem; text-wrap: pretty; }
+    .details {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      max-inline-size: 34rem;
+      margin: 2.45rem auto 0;
+      padding-block: 1.6rem;
+      border-block: 1px solid var(--paper-rule);
+    }
+
+    .detail { min-width: 0; padding-inline: .5rem; }
+    .detail:nth-child(2) { border-inline-start: 1px solid var(--paper-rule); }
+    .detail-venue { grid-column: 1 / -1; margin-block-start: 1.55rem; }
+    .detail dt { margin-block-end: .28rem; color: #70456a; font: 690 .8rem/1.5 var(--small); letter-spacing: .16em; text-transform: uppercase; }
+    .detail dd { font: 400 clamp(1.17rem, 3.3vw, 1.63rem)/1.25 var(--display); overflow-wrap: anywhere; }
+    .detail dd.address { margin-block-start: .35rem; font: 1rem/1.5 var(--body); }
+    .detail-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; margin-block-start: 1.45rem; }
+    .detail-link { color: var(--ink); border-color: #825276; }
+    .detail-link:hover { background: #e3cce4; }
+    .closing { margin-block: 1.75rem .4rem; font-size: 1.125rem; font-style: italic; text-wrap: balance; }
+    .back { display: inline-grid; place-items: center; min-height: 44px; margin-block-start: .4rem; color: #68435f; font: 650 .8rem/1.5 var(--small); text-underline-offset: .26em; }
+
+    @media (max-width: 39rem) {
+      .cover-stage { padding-block: 18px; }
+      .cover { padding-block: 43px 57px; padding-inline: 23px; }
+      .divider { margin-block: 1rem .85rem; }
+      .occasion { letter-spacing: .18em; }
+      .cover-copy { margin-block-end: 1.3rem; }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      html { scroll-behavior: smooth; }
+    }
+  </style>
+</head>
+<body>
+  <svg class="art-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <symbol id="petals" viewBox="-54 -54 108 108">
+        <path fill="#8d618c" stroke="#d3a9c5" d="M-5-34C-13-61-32-53-35-42c-21-3-24 13-16 23-10 14-1 29 11 31 1 17 10 24 24 19 9 23 25 23 34 8 19 3 35-6 28-23 13-8 9-24-5-30 4-18-9-31-25-24-5-14-17-12-21 4Z"/>
+        <path fill="#ac7ba5" stroke="#deb6d2" d="M1-17c-7-13-12-31-25-31-13 0-17 16-10 25-18-1-26 8-20 19 3 6 8 9 17 11-2 14 8 26 21 21 2 14 16 24 27 15 7-5 10-12 9-21 20 3 29-8 26-18-2-8-7-13-16-16 1-13-7-22-17-20C7-30 4-24 1-17Z"/>
+        <path fill="#cfa7c9" stroke="#eccce1" d="M-1-12c-9-11-23-18-29-8-3 5-2 10 2 16-14-1-20 5-15 12 3 5 10 7 19 6-1 12 9 16 16 10 5 12 18 11 22 2 2-4 1-7 0-10 13 3 22-4 18-12-2-4-7-7-14-8 6-10 0-19-9-17-5 1-7 5-10 9Z"/>
+        <path fill="#f3d9e8" stroke="#d8aaca" d="M-1 1c-7-12-20-15-20-7 0 6 5 11 12 14-8 2-11 10-5 12 6 2 12-1 16-8 2 11 10 13 13 7 2-5 0-8-3-12C19 7 22 1 17-3c-4-4-11-1-15 5Z"/>
+        <path fill="none" stroke="#e4bdd5" stroke-linecap="round" opacity=".8" d="M-43-19q3 10 13 14m-7 26q6 3 12 0m4-61q3 2 7 11m48 13q-4 8-10 11m14 22q-5 2-10 0M3 36q5-3 7-8"/>
+        <path fill="#6a435e" d="M-7 4q6-8 13-2 6 6 0 11-6 5-12-1-3-2-1-8Z"/>
+        <g fill="#e0b777"><circle cx="-4" cy="5" r="1.7"/><circle cx="2" cy="3" r="1.5"/><circle cx="6" cy="7" r="1.5"/><circle cx="1" cy="10" r="1.8"/></g>
+      </symbol>
+
+      <symbol id="bouquet" viewBox="0 0 255 245">
+        <g fill="none" stroke="#a88960" stroke-width="1.2" stroke-linecap="round">
+          <path d="M9 10C83 16 153 38 224 87M18 15C99 35 196 31 244 17M8 16C58 72 58 128 23 214M13 18C32 114 9 134 16 235M22 22c54 34 81 74 92 126"/>
+          <path d="M118 30c30-1 46-8 61-19m8 52c21 3 35 1 47-3m-80-12c9 12 15 23 19 36M39 124c16-16 27-21 40-23m-48 83c-9-16-14-24-22-29m73-65c2 15 5 21 14 31"/>
+        </g>
+        <g fill="#a58461" stroke="#ddba89" stroke-width=".65">
+          <path d="M50 46q43-12 58 10-34 7-58-10Zm39 17q30 6 42 36-32-5-42-36Zm52-27q25-26 44-21-9 20-44 21Zm38 4q31-10 52-2-17 14-52 2Zm-138 78q10-32 31-37 0 21-31 37Zm-8 27q9-22 26-24-6 22-26 24Zm-2 25q-17-22-17-40 20 13 17 40Zm-13 31q9-28 25-33-2 20-25 33Z"/>
+        </g>
+        <g fill="#725175" stroke="#b48ca9" stroke-width=".8">
+          <path d="M89 33q23-19 53-18-14 20-53 18Zm28 15q25-1 47 20-33 3-47-20ZM62 106q30 7 38 25-25-1-38-25Zm-38 27q-21-8-22-33 23 12 22 33Zm29-41q17-10 43-6-12 12-43 6Z"/>
+        </g>
+        <g fill="#d2a7ba">
+          <ellipse cx="176" cy="10" rx="5" ry="3" transform="rotate(-27 176 10)"/><ellipse cx="197" cy="43" rx="5" ry="2.7" transform="rotate(-27 197 43)"/>
+          <ellipse cx="241" cy="17" rx="6" ry="3" transform="rotate(-20 241 17)"/><ellipse cx="230" cy="24" rx="4" ry="2.7"/>
+          <ellipse cx="224" cy="87" rx="6" ry="3" transform="rotate(36 224 87)"/><ellipse cx="210" cy="76" rx="4" ry="2.2" transform="rotate(40 210 76)"/>
+          <ellipse cx="234" cy="60" rx="5" ry="2.3" transform="rotate(-16 234 60)"/><ellipse cx="174" cy="85" rx="3.3" ry="5" transform="rotate(-25 174 85)"/>
+          <ellipse cx="115" cy="148" rx="3.3" ry="6" transform="rotate(-18 115 148)"/><ellipse cx="109" cy="134" rx="3" ry="4.3" transform="rotate(-28 109 134)"/>
+          <ellipse cx="22" cy="219" rx="3.2" ry="6" transform="rotate(20 22 219)"/><ellipse cx="16" cy="234" rx="3" ry="5"/>
+        </g>
+        <use href="#petals" x="30" y="12" width="109" height="109" transform="rotate(-15 84 66)"/>
+        <use href="#petals" x="1" y="57" width="64" height="64" opacity=".92" transform="rotate(21 33 89)"/>
+        <use href="#petals" x="91" y="61" width="54" height="54" transform="rotate(55 117 88)"/>
+      </symbol>
+
+      <symbol id="cat" viewBox="0 0 95 120">
+        <path d="M38 104C16 105 3 95 6 80c2-7 7-12 11-9 4 3-3 8-3 14 1 8 11 13 23 11" fill="none" stroke="var(--fur)" stroke-width="5.6" stroke-linecap="round"/>
+        <path d="M31 101c-8-6-7-21 0-32 5-8 10-13 11-23-4-8-3-18 2-25l-1-15c7 3 14 9 16 14l14 3c6 4 7 10 10 11l8 3c2 4-4 9-11 10l-13 1c-1 9 3 15 5 25l5 22c6 0 9 6 6 9H37c-3 0-5-1-6-3Z" fill="var(--fur)" stroke="#d9b786" stroke-width=".8" stroke-linejoin="round"/>
+        <g fill="none" stroke="var(--etch)" stroke-width="1" stroke-linecap="round">
+          <path d="M46 11q6 5 8 10m12 8 7 1m-20 9q4 6 12 8M58 50q-7 11-6 19m6-11q-5 9-4 22m-4-18q-5 9-5 17m7-3q-10 4-14 14m17-10q-8 3-9 13m-8 3q10-4 17 1m7-26 3 23q1 6 7 7m-12-23 1 9m-29-3q-3 8 1 13"/>
+          <path d="M73 40l13 3m-13-1 12 5M34 79l-3 7m39-30 2 6m-30-9-3 8m-19 35 7 2"/>
+        </g>
+        <path d="M71 32q3-3 7 1-4 2-7-1Z" fill="var(--eye)"/>
+        <path d="m88 36 3 1-2 2Z" fill="var(--eye)"/>
+      </symbol>
+
+      <symbol id="star" viewBox="0 0 18 18">
+        <path fill="currentColor" d="M9 0c1.4 5 4 7.6 9 9-5 1.4-7.6 4-9 9-1.4-5-4-7.6-9-9 5-1.4 7.6-4 9-9Z"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <main>
+    <section class="cover-stage" id="cover" aria-labelledby="couple" tabindex="-1">
+      <div class="cover">
+        <svg class="botanical botanical-top" viewBox="0 0 255 245" aria-hidden="true"><use href="#bouquet"/></svg>
+        <svg class="botanical botanical-bottom" viewBox="0 0 255 245" aria-hidden="true"><use href="#bouquet"/></svg>
+        <div class="corner corner-top" aria-hidden="true"></div>
+        <div class="corner corner-bottom" aria-hidden="true"></div>
+        <svg class="crest" viewBox="0 0 250 210" role="img" aria-labelledby="crest-title">
+          <title id="crest-title">Two cats sit facing each other under a crescent moon</title>
+          <g fill="none" stroke="currentColor">
+            <path d="M125 14c50 0 88 38 88 91 0 54-39 91-88 91s-88-37-88-91c0-53 38-91 88-91Z" stroke-width=".8"/>
+            <path d="M125 20c46 0 82 35 82 85 0 49-36 85-82 85s-82-36-82-85c0-50 36-85 82-85Z" opacity=".65" stroke-width=".65"/>
+            <path d="M52 159c-14-5-24-17-24-35 0 0-7 5-7 14s4 18 13 23c-11-2-18-1-25 4 12 8 26 9 44 1m0-14c-9-6-12-11-15-21m160 28c14-5 24-17 24-35 0 0 7 5 7 14s-4 18-13 23c11-2 18-1 25 4-12 8-26 9-44 1m0-14c9-6 12-11 15-21" stroke-width=".9"/>
+            <path d="M58 153c18 6 42 9 67 9 24 0 50-3 67-9m-108 18c13 3 26 4 41 4 14 0 29-1 41-4m-50 15h18" stroke-width=".8"/>
+          </g>
+          <path fill="currentColor" d="M131 33a16 16 0 1 0 9 26 16 16 0 0 1-9-26Z"/>
+          <use href="#star" x="120" y="5" width="10" height="10"/>
+          <use href="#star" x="120" y="195" width="10" height="10"/>
+          <use href="#star" x="52" y="66" width="9" height="9"/>
+          <use href="#star" x="189" y="66" width="9" height="9"/>
+          <use href="#star" x="119" y="114" width="12" height="12"/>
+          <g fill="currentColor" opacity=".78"><circle cx="82" cy="53" r="1.5"/><circle cx="167" cy="53" r="1.5"/><circle cx="61" cy="100" r="1.25"/><circle cx="189" cy="100" r="1.25"/><circle cx="125" cy="83" r="1.4"/></g>
+          <use href="#cat" x="53" y="75" width="76" height="96" style="--fur:#d6b7cd;--etch:#785675;--eye:#432b45"/>
+          <use href="#cat" x="53" y="75" width="76" height="96" transform="translate(250 0) scale(-1 1)" style="--fur:#785b83;--etch:#ceabc3;--eye:#fff0d3"/>
+        </svg>
+
+        <!-- Personalize the names here. Remove the template label below before publishing. -->
+        <h1 class="names" id="couple"><span class="name">Name One</span> <span class="ampersand">&amp;</span> <span class="name">Name Two</span></h1>
+        <div class="divider" aria-hidden="true"><svg viewBox="0 0 18 18"><use href="#star"/></svg></div>
+        <p class="occasion">Wedding Reception</p>
+        <p class="cover-copy">Please join us to celebrate our marriage.</p>
+        <a class="open-card" href="#reception">
+          Open invitation
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M8 2v11m-4-4 4 4 4-4"/></svg>
+        </a>
+        <p class="template-label">Template preview &middot; Details to be added</p>
+      </div>
+    </section>
+
+    <section class="reception" id="reception" aria-labelledby="reception-heading" tabindex="-1">
+      <div class="insert">
+        <svg class="insert-ornament" viewBox="0 0 78 32" aria-hidden="true">
+          <path d="M2 23c9-10 21-8 32-1M76 23c-9-10-21-8-32-1M7 17c5-3 6-7 6-9 5 2 7 7 7 8m51 1c-5-3-6-7-6-9-5 2-7 7-7 8" fill="none" stroke="currentColor" stroke-width="1.05"/>
+          <use href="#star" x="33" y="3" width="12" height="12"/><circle cx="39" cy="24" r="1.5" fill="currentColor"/>
+        </svg>
+        <h2 id="reception-heading">The Reception</h2>
+        <p class="invitation-copy">We would love to have you with us as we celebrate our marriage.</p>
+        <!-- Replace the bracketed reception details before publishing. -->
+        <dl class="details">
+          <div class="detail">
+            <dt>Date</dt>
+            <dd>[Day, date]</dd>
+          </div>
+          <div class="detail">
+            <dt>Time</dt>
+            <dd>[Time]</dd>
+          </div>
+          <div class="detail detail-venue">
+            <dt>Venue</dt>
+            <dd>[Venue name]</dd>
+            <dd class="address">[Street address, city]</dd>
+          </div>
+        </dl>
+        <!-- Optional: replace the example URLs, remove unused links, and uncomment.
+        <div class="detail-actions">
+          <a class="detail-link" href="https://example.com/venue">Get directions</a>
+          <a class="detail-link" href="https://example.com/rsvp">RSVP</a>
+        </div>
+        -->
+        <p class="closing">We look forward to celebrating with you.</p>
+        <a class="back" href="#cover">Back to the cover</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,52 @@
+Lavender wedding invitation — edit and host
+
+1. Open index.html in a text editor. Find `const WEDDING` near the bottom.
+   Replace both names, venue names/addresses, dates, dress code, and schedule.
+   Use full ISO date-times with the local UTC offset (e.g.
+   2027-10-23T18:30:00+05:30) and set `timeZone` to the venue’s IANA zone.
+   Give the reception an end time after the start for the calendar download.
+   Set `preview` to false before publishing. Replace the sample dates first:
+   turning off preview mode does not remove them.
+
+2. Optional settings:
+   - Add HTTPS directions links to each event's `map`.
+   - Add an HTTPS RSVP form link (`rsvpUrl`) or a `replyEmail`. With email,
+     guests send their RSVP from their own email app. Without either one,
+     the RSVP button stays hidden outside preview mode.
+   - Add an HTTPS guestbook link (`guestbookUrl`) or use `replyEmail`.
+     The static site does not store or share guest replies or wishes.
+   - Replace the two envelope samples in `envelopePhotos`. Set `back.src`
+     to the file for the taller left print and `front.src` to the file for
+     the overlapping right print. Update each `alt` to describe your photo.
+     Use portrait photos; the back print crops to 191:255 and the front to 167:219. Keep the
+     matching files in your upload. An empty or missing photo file shows
+     an illustrated cat insert instead.
+   - Add gallery photos to `photos`, for example
+     `{src: 'photos/engagement.jpg', alt: 'Us in the garden'}`.
+     Use only photos you can publish. Upload the matching files too. Guests
+     tap or swipe through the 3D gallery and tap the front photo to open a
+     full-screen viewer with thumbnails. The gallery never moves on its own.
+   - `inviteLine` and `closingNote` set the invitation and footer wording.
+   - `dressColors` adds colour swatches under the dress code; each entry is
+     `{color: '#9a7fb4', name: 'Lilac'}`. Use an empty list to hide them.
+   - Each `schedule` entry is [time, activity, optional icon]. Icons are
+     'rings', 'glasses', 'cake', or 'music'.
+   - `giftNote` is shown when guests open the gift box.
+   - Set `music` to a local audio file you can publish, e.g. 'music.mp3'.
+     Upload it alongside the HTML. Music is opt-in; the spinning music
+     button appears only when a file is set.
+
+3. Open index.html in a browser. Try Open invitation, confirm the times,
+   RSVP, calendar, and optional links. Envelope photos and flower sprigs
+   float gently while visible; the site respects reduced-motion settings. Upload index.html and its photo
+   files (keeping their folder paths) to any static host. For GitHub Pages,
+   place them in the root of your chosen branch and
+   select that branch and / (root) under Settings > Pages > Build and
+   deployment > Deploy from a branch.
+
+Nothing is published automatically. A public static host does not limit
+access to invited guests; the noindex tag is not access control.
+
+Sample envelope photo credits (Pexels License: https://www.pexels.com/license/):
+Back: Wojciech Kumpicki — https://www.pexels.com/photo/2071873/
+Front: Vadim B — https://www.pexels.com/photo/127028/

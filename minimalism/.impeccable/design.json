@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-11T08:18:00Z",
+  "title": "Design System: Lavender Wedding Invitation",
+  "extensions": {
+    "shadows": [
+      { "name": "floating-cover", "value": "0 24px 55px #352a4d75", "purpose": "Set the paper cover apart from the lavender surround." },
+      { "name": "envelope", "value": "0 17px 24px #60487842", "purpose": "Give the folded envelope a downcast paper shadow." }
+    ],
+    "motion": [
+      { "name": "cover-exit", "value": ".41s cubic-bezier(.2,.8,.2,1)", "purpose": "Fade the cover out as the envelope flap begins to open." },
+      { "name": "letter-rise", "value": ".86s cubic-bezier(.2,.8,.2,1)", "purpose": "Lift the illustrated note out of the envelope." }
+    ],
+    "breakpoints": [
+      { "name": "compact", "value": "34rem" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Invitation action",
+      "kind": "button",
+      "refersTo": "primary-action",
+      "description": "A violet pill for the main action in each section.",
+      "html": "<button type=\"button\" class=\"ds-pill\">Open invitation</button>",
+      "css": ".ds-pill{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.55rem 1.4rem;border:1px solid transparent;border-radius:999px;background:#604580;color:#fff;font:650 .875rem/1.35 system-ui,sans-serif}.ds-pill:hover{background:#483260}.ds-pill:focus-visible{outline:2px solid #604580;outline-offset:4px}"
+    }
+  ]
+}
