@@ -1205,14 +1205,36 @@ we invite you to our wedding</p>
   $('gift-dialog').addEventListener('close', () => { $('gift').focus({preventScroll:true}); refreshAtmosphere(); });
   for (const dialog of [$('gift-dialog'),$('rsvp')]) dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
 
-  const audio = WEDDING.music ? new Audio(WEDDING.music) : null;
+  const audio = WEDDING.music ? new Audio() : null;
+  const musicUsable = () => Boolean(audio && !audio.error);
+  let fadeTimer;
+  // Starts the song with a short fade-in. Called from the "Open invitation" click, which counts as the
+  // user gesture browsers require for sound, and from the music button.
+  async function startMusic({fromOpen = false} = {}) {
+    if (!musicUsable()) return;
+    $('music-status').textContent = '';
+    clearInterval(fadeTimer);
+    audio.volume = fromOpen ? 0 : 1;
+    try {
+      await audio.play();
+      if (fromOpen) fadeTimer = setInterval(() => { audio.volume = Math.min(1, audio.volume + .05); if (audio.volume >= 1) clearInterval(fadeTimer); }, 80);
+    } catch (error) {
+      audio.volume = 1;
+      if (!musicUsable()) return;
+      if (error.name === 'NotAllowedError') { if (!fromOpen) $('music-status').textContent = 'Tap the music button to play.'; }
+      else { $('music-status').textContent = 'Music couldn’t start. Try again.'; console.error('Wedding music could not play:', error); }
+    }
+  }
   if (audio) {
-    audio.loop = true; audio.preload = 'none';
-    $('music').addEventListener('click', async () => {
-      $('music-status').textContent = '';
-      if (!audio.paused) { audio.pause(); return; }
-      try { await audio.play(); }
-      catch (error) { $('music-status').textContent = 'Music couldn’t start. Try again.'; console.error('Wedding music could not play:', error); }
+    audio.loop = true; audio.preload = 'metadata';
+    audio.addEventListener('error', () => {
+      console.error('Wedding music file could not be loaded:', WEDDING.music, audio.error);
+      audio.pause(); $('music').hidden = true; $('music-status').textContent = '';
+    });
+    audio.src = WEDDING.music;
+    $('music').addEventListener('click', () => {
+      if (!audio.paused) { clearInterval(fadeTimer); audio.pause(); return; }
+      startMusic();
     });
     const updateMusic = (playing) => {
       $('music').classList.toggle('playing',playing);
@@ -1275,10 +1297,10 @@ we invite you to our wedding</p>
     $('cover').inert = !isClosed;
     $('invitation').classList.remove('opening'); $('invitation').inert = isClosed;
     $('invitation-hero').classList.remove('photo-opening');
-    $('music').hidden = isClosed || !audio;
+    $('music').hidden = isClosed || !musicUsable();
     if (isClosed) {
       all('dialog').forEach((dialog) => { if (dialog.open) dialog.close(); });
-      audio?.pause();
+      clearInterval(fadeTimer); audio?.pause();
       $('music-status').textContent = '';
     }
     document.body.style.overflow = isClosed ? 'hidden' : '';
@@ -1292,11 +1314,12 @@ we invite you to our wedding</p>
     event.preventDefault();
     const cover = $('cover');
     if (cover.hidden || cover.classList.contains('closing')) return;
+    startMusic({fromOpen: true});
     history.pushState(null,'','#invitation'); goToTop();
     $('invitation').inert = false; document.body.style.overflow = '';
     $('invitation').classList.toggle('opening',motionEnabled());
     $('invitation-hero').classList.toggle('photo-opening',motionEnabled());
-    $('music').hidden = !audio;
+    $('music').hidden = !musicUsable();
     $('names').focus({preventScroll:true});
     cover.inert = true;
     if (!motionEnabled()) { finishCoverExit(); return; }

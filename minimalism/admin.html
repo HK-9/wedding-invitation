@@ -355,7 +355,7 @@
         <div class="panel-head"><div><h2 id="h-music">Music</h2><p>Guests can start it from the music button. It never plays on its own.</p></div></div>
         <div class="music-now">
           <p class="hint" id="music-empty">No music. The music button stays hidden.</p>
-          <audio id="music-player" controls preload="none" hidden></audio>
+          <audio id="music-player" controls preload="metadata" hidden></audio>
           <div class="media-actions">
             <label class="btn quiet small"><span id="music-upload-label">Upload audio</span><input type="file" accept="audio/*" class="visually-hidden" id="music-input"></label>
             <button type="button" class="btn danger small" id="music-clear" hidden>Remove</button>
@@ -687,15 +687,36 @@
   async function upload(file, folder) {
     const kind = folder === 'music' ? 'audio' : 'image';
     if (!file.type.startsWith(`${kind}/`)) throw new Error(`${file.name} isn’t ${kind === 'audio' ? 'an audio file' : 'an image'}.`);
+    if (!file.size) throw new Error(`${file.name} arrived empty (0 bytes). Choose it again, ideally from Chrome, Edge or Safari.`);
+    if (kind === 'audio') await checkPlayable(file);
     const ready = kind === 'image' ? await shrinkImage(file) : file;
     if (ready.size > 25 * 1024 * 1024) throw new Error(`${file.name} is larger than 25 MB.`);
     const ext = (ready.name.match(/\.([a-z0-9]+)$/i)?.[1] || ready.type.split('/')[1] || 'bin').toLowerCase();
     const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${slug(ready.name)}.${ext}`;
     const {error} = await db.storage.from(BUCKET).upload(path, ready, {contentType: ready.type, cacheControl: '31536000', upsert: false});
     if (error) throw new Error(error.message === 'new row violates row-level security policy' ? 'This account can’t upload files.' : error.message);
+    // Confirm the stored copy is complete; an interrupted upload can leave an empty file behind.
+    const name = path.slice(folder.length + 1);
+    const {data: listed} = await db.storage.from(BUCKET).list(folder, {search: name, limit: 1});
+    const storedSize = listed?.find((item) => item.name === name)?.metadata?.size;
+    if (storedSize !== undefined && storedSize !== ready.size) {
+      await db.storage.from(BUCKET).remove([path]);
+      throw new Error(`${file.name} didn’t upload completely. Check your connection and try again.`);
+    }
     const url = db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
     sessionUploads.add(url);
     return url;
+  }
+  function checkPlayable(file) {
+    return new Promise((resolve, reject) => {
+      const probe = new Audio(), src = URL.createObjectURL(file);
+      const done = (ok) => { clearTimeout(timer); URL.revokeObjectURL(src); probe.removeAttribute('src'); ok ? resolve() : reject(new Error(`${file.name} can’t be played in browsers. Try an MP3 or M4A file.`)); };
+      const timer = setTimeout(() => done(true), 8000); // slow decoders: don't block the upload
+      probe.preload = 'metadata';
+      probe.addEventListener('loadedmetadata', () => done(true), {once: true});
+      probe.addEventListener('error', () => done(false), {once: true});
+      probe.src = src;
+    });
   }
   function progress(el, text, kind = '') { el.textContent = text; el.style.color = kind === 'error' ? 'var(--danger)' : ''; }
 
@@ -743,6 +764,9 @@
     event.target.value = '';
   });
   $('music-clear').addEventListener('click', () => { draft.music = ''; renderMusic(); markDirty(); progress($('music-progress'), ''); });
+  $('music-player').addEventListener('error', () => {
+    if ($('music-player').getAttribute('src')) progress($('music-progress'), 'This song can’t be played: the file is empty or damaged. Upload it again.', 'error');
+  });
 
   /* ---------- Validate & save ---------- */
   function validate() {
