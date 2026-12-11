@@ -36,9 +36,9 @@ FORM: Section proportions and motion follow the Minimalism reference; art, colou
   .loading body{visibility:hidden}
   .cover-card{position:relative;isolation:isolate;overflow:hidden;inline-size:min(100%,42rem);margin:auto;padding:2.6rem clamp(1.4rem,6vw,4rem) 2.2rem;border:1px solid #fff9;border-radius:12px;background:var(--paper);box-shadow:0 24px 55px #352a4d75;text-align:center}
   .cover-card::after{content:"";position:absolute;inset:10px;border:1px solid #d7cbde;pointer-events:none;z-index:-1}
-  .sprig{position:absolute;z-index:-1;width:clamp(78px,24%,160px);pointer-events:none}
+  .sprig{position:absolute;z-index:-1;width:clamp(78px,24%,160px);height:auto;pointer-events:none;filter:drop-shadow(2px 3px 2px #0000003d)}
   .sprig-left{top:12px;left:-9px;transform:rotate(-13deg)}
-  .sprig-right{right:-10px;bottom:5px;transform:rotate(155deg)}
+  .sprig-right{right:-8px;bottom:8px;transform:scaleX(-1) rotate(-6deg)}
   .motes{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
   .motes svg{position:absolute;width:1.05rem;height:1.05rem;color:#f5e8dc;opacity:.5}
   .motes svg:nth-child(1){inset:13% auto auto 15%}.motes svg:nth-child(2){inset:24% 13% auto auto}.motes svg:nth-child(3){inset:auto 18% 12% auto}.motes svg:nth-child(4){inset:auto auto 17% 9%}
@@ -63,7 +63,7 @@ FORM: Section proportions and motion follow the Minimalism reference; art, colou
   .page>*{position:relative;z-index:1}
   .float{display:block;pointer-events:none}
   .decor{position:absolute;z-index:20;display:block;pointer-events:none}
-  .decor svg{width:100%;height:auto;filter:drop-shadow(3px 4px 3px #0000004d)}
+  .decor svg,.decor img{display:block;width:100%;height:auto;filter:drop-shadow(3px 4px 3px #0000004d)}
 
   /* Hero */
   .hero{position:relative;isolation:isolate;overflow-x:clip;display:flex;flex-direction:column;align-items:center;padding:40px 24px 56px;text-align:center}
@@ -256,10 +256,10 @@ FORM: Section proportions and motion follow the Minimalism reference; art, colou
   .gift-shadow{position:absolute;left:50%;bottom:-8px;width:72%;height:12px;translate:-50% 0;border-radius:50%;background:#00000073;filter:blur(4px)}
   .gift-box{position:absolute;left:50%;bottom:0;z-index:2;width:85%;translate:-50% 0;transform-origin:50% 100%;filter:drop-shadow(0 10px 18px #00000040)}
   .gift-decor{position:absolute;z-index:1;filter:drop-shadow(0 2px 3px #00000040)}
-  .gift-decor svg{width:100%;height:auto}
+  .gift-decor svg,.gift-decor img{display:block;width:100%;height:auto}
   .gift-decor.front{z-index:3}
-  .d1{left:-10%;top:4.5%;width:17%;rotate:-22deg}.d2{left:84%;top:.9%;width:19%;rotate:20deg}.d3{left:-8%;top:54.5%;width:13%;rotate:-18deg}.d4{left:91%;top:51.8%;width:12%;rotate:14deg}
-  .d5{left:-4%;top:78.2%;width:22%;rotate:8deg}.d6{left:13%;top:82.7%;width:13%;rotate:-10deg}.d7{left:59%;top:80%;width:20%;rotate:-14deg}
+  .d1{left:-5%;top:1%;width:9%;rotate:-20deg}.d2{left:86%;top:-2%;width:8%;rotate:24deg}.d3{left:-8%;top:54.5%;width:13%;rotate:-18deg}.d4{left:91%;top:51.8%;width:12%;rotate:14deg}
+  .d5{left:1%;top:47%;width:10%;rotate:-10deg}.d6{left:13%;top:60%;width:7%;rotate:12deg}.d7{left:59%;top:80%;width:20%;rotate:-14deg}
   .gift-hint{position:absolute;left:50%;bottom:0;translate:-50% 0;font-size:.75rem;font-weight:500;white-space:nowrap}
   .gift-dialog{width:100%;max-width:32rem;margin:auto auto 0;padding:0;border:0;border-radius:16px 16px 0 0;overflow:hidden;background:#f8f4f3}
   .gift-head{position:relative;padding:24px 24px 16px;background:var(--ink);text-align:center}
@@ -481,8 +481,8 @@ FORM: Section proportions and motion follow the Minimalism reference; art, colou
     <svg><use href="#star"/></svg><svg><use href="#star"/></svg><svg><use href="#star"/></svg><svg><use href="#star"/></svg>
   </div>
   <div class="cover-card">
-    <svg class="sprig sprig-left" viewBox="0 0 200 245" aria-hidden="true"><use href="#sprig"/></svg>
-    <svg class="sprig sprig-right" viewBox="0 0 200 245" aria-hidden="true"><use href="#sprig"/></svg>
+    <img class="sprig sprig-left" src="flowers/lavender-fan.webp" alt="" decoding="async">
+    <img class="sprig sprig-right" src="flowers/lavender-spray.webp" alt="" decoding="async">
     <div class="seal" aria-hidden="true"><svg viewBox="0 0 156 89"><use href="#cat-pair"/></svg></div>
     <p class="cover-names"><span data-name="0">Name One</span><span class="amp">&amp;</span><span data-name="1">Name Two</span></p>
     <div class="cover-rule" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#star"/></svg></div>
@@ -502,7 +502,7 @@ FORM: Section proportions and motion follow the Minimalism reference; art, colou
     <p class="save-date">Save the date</p>
     <div class="envelope">
       <div class="envelope-back"></div><div class="flap"></div>
-      <span class="decor envelope-sprig-left" aria-hidden="true"><svg viewBox="0 0 200 245"><use href="#sprig"/></svg></span>
+      <span class="decor envelope-sprig-left" aria-hidden="true"><img src="flowers/lavender-fan.webp" alt="" decoding="async"></span>
       <div class="letter letter-back" id="envelope-photo-back">
         <svg viewBox="0 0 620 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#art-garden"/></svg>
       </div>
@@ -511,7 +511,7 @@ FORM: Section proportions and motion follow the Minimalism reference; art, colou
       </div>
       <div class="envelope-front"></div>
       <div class="envelope-stamp" aria-hidden="true"><svg viewBox="0 0 156 89"><use href="#cat-pair"/></svg></div>
-      <span class="decor envelope-sprig-right" aria-hidden="true"><span class="float" style="--dur:5s"><svg viewBox="0 0 200 245"><use href="#sprig"/></svg></span></span>
+      <span class="decor envelope-sprig-right" aria-hidden="true"><span class="float" style="--dur:5s"><img src="flowers/lavender-bouquet.webp" alt="" decoding="async"></span></span>
     </div>
     <div class="hero-heading">
       <h1 id="names" tabindex="-1"><span class="name" data-name="0">Name One</span><span class="big-amp" aria-hidden="true">&amp;</span><span class="visually-hidden">and</span><span class="name" data-name="1">Name Two</span></h1>
@@ -521,8 +521,8 @@ FORM: Section proportions and motion follow the Minimalism reference; art, colou
   </header>
 
   <section class="card-section" aria-labelledby="ceremony-title" data-live>
-    <span class="decor" style="left:-30%;top:41.7%;width:41.7%" aria-hidden="true"><span class="float" style="--dur:6s;--delay:.4s"><svg viewBox="0 0 200 245" style="rotate:-8deg"><use href="#sprig"/></svg></span></span>
-    <span class="decor" style="left:85%;top:28.7%;width:37%" aria-hidden="true"><span class="float" style="--dur:5.5s;--delay:.6s"><svg viewBox="0 0 200 245" style="scale:-1 1"><use href="#sprig"/></svg></span></span>
+    <span class="decor" style="left:-30%;top:41.7%;width:41.7%" aria-hidden="true"><span class="float" style="--dur:6s;--delay:.4s"><img src="flowers/lavender-bush.webp" alt="" decoding="async" style="rotate:-8deg"></span></span>
+    <span class="decor" style="left:85%;top:28.7%;width:37%" aria-hidden="true"><span class="float" style="--dur:5.5s;--delay:.6s"><img src="flowers/lavender-spray.webp" alt="" decoding="async" style="scale:-1 1;rotate:-10deg"></span></span>
     <div class="card card-ceremony">
       <div class="card-stack">
         <h2 id="ceremony-title">Ceremony info</h2>
@@ -563,8 +563,8 @@ we invite you to our wedding</p>
   </section>
 
   <section class="card-section reception-section" aria-labelledby="reception-title" data-live>
-    <span class="decor" style="left:-43.9%;top:22.8%;width:54.2%" aria-hidden="true"><span class="float" style="--dur:6s;--delay:.3s"><svg viewBox="0 0 200 245" style="rotate:12deg"><use href="#sprig"/></svg></span></span>
-    <span class="decor" style="left:83.7%;bottom:5%;width:37.6%" aria-hidden="true"><span class="float" style="--dur:5.4s;--delay:.9s"><svg viewBox="0 0 200 245" style="scale:-1 1;rotate:-6deg"><use href="#sprig"/></svg></span></span>
+    <span class="decor" style="left:-43.9%;top:22.8%;width:54.2%" aria-hidden="true"><span class="float" style="--dur:6s;--delay:.3s"><img src="flowers/lavender-fan.webp" alt="" decoding="async" style="rotate:10deg"></span></span>
+    <span class="decor" style="left:83.7%;bottom:5%;width:37.6%" aria-hidden="true"><span class="float" style="--dur:5.4s;--delay:.9s"><img src="flowers/lavender-bush.webp" alt="" decoding="async" style="scale:-1 1;rotate:-6deg"></span></span>
     <div class="card card-reception">
       <div class="card-stack">
         <h2 id="reception-title">Reception info</h2>
@@ -615,7 +615,7 @@ we invite you to our wedding</p>
   </section>
 
   <section class="card-section schedule-section" aria-labelledby="schedule-title" data-live>
-    <span class="decor" style="left:84.9%;top:-10%;width:40.8%" aria-hidden="true"><span class="float" style="--dur:5.2s;--delay:.9s"><svg viewBox="0 0 200 245" style="scale:-1 1"><use href="#sprig"/></svg></span></span>
+    <span class="decor" style="left:84.9%;top:-10%;width:40.8%" aria-hidden="true"><span class="float" style="--dur:5.2s;--delay:.9s"><img src="flowers/lavender-spray.webp" alt="" decoding="async" style="scale:-1 1;translate:10% -12%"></span></span>
     <div class="card card-schedule">
       <div class="card-stack">
         <h2 id="schedule-title">Wedding day schedule</h2>
@@ -625,7 +625,7 @@ we invite you to our wedding</p>
   </section>
 
   <section class="card-section guestbook-section" aria-labelledby="guestbook-title" data-live>
-    <span class="decor guestbook-sprig" aria-hidden="true"><span class="float" style="--dur:5.8s;--delay:.5s"><svg viewBox="0 0 200 245"><use href="#sprig"/></svg></span></span>
+    <span class="decor guestbook-sprig" aria-hidden="true"><span class="float" style="--dur:5.8s;--delay:.5s"><img src="flowers/lavender-bouquet.webp" alt="" decoding="async"></span></span>
     <div class="card card-guestbook">
       <h2 id="guestbook-title">Guestbook</h2>
       <p class="guest-intro" id="guest-intro" hidden></p>
@@ -653,13 +653,13 @@ we invite you to our wedding</p>
         <span class="confetti-origin" aria-hidden="true"><i class="confetti c1"></i><i class="confetti c2"></i><i class="confetti c3"></i><i class="confetti c4"></i><i class="confetti c5"></i><i class="confetti c6"></i><i class="confetti c7"></i><i class="confetti c8"></i></span>
         <span class="gift-bob" aria-hidden="true">
           <span class="gift-shadow"></span>
-          <span class="gift-decor d1"><svg viewBox="0 0 50 50"><use href="#petal"/></svg></span>
-          <span class="gift-decor d2"><svg viewBox="0 0 24 24" style="color:#9a7fb4"><use href="#loose-petal"/></svg></span>
+          <span class="gift-decor d1"><img src="flowers/lavender-bud.webp" alt="" decoding="async"></span>
+          <span class="gift-decor d2"><img src="flowers/lavender-bud.webp" alt="" decoding="async"></span>
           <span class="gift-decor d3"><svg viewBox="0 0 24 24" style="color:var(--gold)"><use href="#star"/></svg></span>
           <span class="gift-decor d4"><svg viewBox="0 0 30 28" style="color:#c98fb0"><use href="#heart"/></svg></span>
           <svg class="gift-box" viewBox="0 0 230 210"><use href="#gift-art"/></svg>
-          <span class="gift-decor front d5"><svg viewBox="0 0 200 245"><use href="#sprig"/></svg></span>
-          <span class="gift-decor front d6"><svg viewBox="0 0 50 50"><use href="#petal"/></svg></span>
+          <span class="gift-decor front d5"><img src="flowers/lavender-sprig.webp" alt="" decoding="async"></span>
+          <span class="gift-decor front d6"><img src="flowers/lavender-bud.webp" alt="" decoding="async"></span>
           <span class="gift-decor front d7"><svg viewBox="0 0 156 89" style="color:var(--ink)"><use href="#cat-pair"/></svg></span>
         </span>
         <span class="gift-hint" id="gift-hint">Tap to open</span>

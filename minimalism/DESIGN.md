@@ -41,7 +41,7 @@ components:
 
 ## Overview
 
-The invitation opens like a piece of stationery. Lilac stems frame the cover and hero. Two replaceable, overlapping photo prints sit inside the envelope. The original cat pair appears in the seal, fallback envelope illustrations, and placeholder gallery.
+The invitation opens like a piece of stationery. Watercolour lavender clusters (public-domain botanical art in `flowers/`, graded toward lilac) frame the cover and hero. Two replaceable, overlapping photo prints sit inside the envelope. The original cat pair appears in the seal, fallback envelope illustrations, and placeholder gallery.
 
 ## Colors
 
@@ -53,11 +53,11 @@ Use the high-contrast serif for names and small uppercase section titles (20px, 
 
 ## Layout
 
-The invitation is a single 480px column (900px from 768px) following the Minimalism reference's proportions: a "Save the date" header, the 283:328 envelope, then ceremony, gallery, reception, venues, dress code, schedule, guestbook, and gift sections. Info cards span 88% (max 420px, 560px on wide screens) with 10-13px corners, and lilac sprigs float at their edges.
+The invitation is a single 480px column (900px from 768px) following the Minimalism reference's proportions: a "Save the date" header, the 283:328 envelope, then ceremony, gallery, reception, venues, dress code, schedule, guestbook, and gift sections. Info cards span 88% (max 420px, 560px on wide screens) with 10-13px corners, and lavender clusters float at their edges.
 
 ## Elevation & Depth
 
-The cover and envelope cast soft downward shadows. The flap unfolds before the two prints clear the envelope in succession; the static state shows both prints already in place. After opening, the prints float vertically by eight pixels on 6.5s and 7s cycles. The envelope follows a 283:328 frame with the pocket starting 42.7% down. Lilac sprigs float 8px on 5-6.5s cycles; stars and petals drift on the cover and hero. The gallery is a 3D coverflow with 1.1s transitions. The schedule line draws in on first view. The gift box bobs and sparkles; on hover or focus it pops while confetti and decorations fly up. Motion pauses offscreen, behind dialogs, or when the tab is hidden, and respects reduced-motion settings without adding visible controls.
+The cover and envelope cast soft downward shadows. The flap unfolds before the two prints clear the envelope in succession; the static state shows both prints already in place. After opening, the prints float vertically by eight pixels on 6.5s and 7s cycles. The envelope follows a 283:328 frame with the pocket starting 42.7% down. Lavender clusters float 8px on 5-6.5s cycles; stars and petals drift on the cover and hero. The gallery is a 3D coverflow with 1.1s transitions. The schedule line draws in on first view. The gift box bobs and sparkles; on hover or focus it pops while confetti and decorations fly up. Motion pauses offscreen, behind dialogs, or when the tab is hidden, and respects reduced-motion settings without adding visible controls.
 
 ## Components
 
