@@ -96,11 +96,7 @@ Sample envelope photo credits (Pexels License: https://www.pexels.com/license/):
 Back: Wojciech Kumpicki — https://www.pexels.com/photo/2071873/
 Front: Vadim B — https://www.pexels.com/photo/127028/
 
-Lavender artwork (flowers/*.webp). Cut out from public-domain botanical
-art on Wikimedia Commons, recoloured toward the card's lilac, and arranged
-into clusters. Both sources are public domain (no attribution required;
-credited here as a record):
-- Jacques Le Moyne de Morgues, "Lavender" (watercolour, c. 1585)
-  https://commons.wikimedia.org/wiki/File:Jacques_Le_Moyne_de_Morgues._Lavender.jpg
-- Köhler's Medizinal-Pflanzen, Plate 60, "Lavandula vera" (1887)
-  https://commons.wikimedia.org/wiki/File:K%C3%B6hler%27s_Medizinal-Pflanzen_in_naturgetreuen_Abbildungen_mit_kurz_erl%C3%A4uterndem_Texte_(Plate_60)_BHL303684.jpg
+Flower artwork (flowers/*.webp): watercolour hydrangea decorations licensed
+by the invitation's owner for this card, recoloured from blue to the
+card's lavender. The small gift-box pieces are crops of the same images.
+Don't reuse them outside this invitation without checking that licence.
