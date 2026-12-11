@@ -33,6 +33,7 @@ FORM: Section proportions and motion follow the Minimalism reference; art, colou
   /* Cover */
   .cover{position:relative;display:grid;place-items:center;min-height:100svh;padding:1.2rem;isolation:isolate;background:radial-gradient(ellipse at 18% 12%,#ae9abd,transparent 58%),linear-gradient(145deg,#9c86b0,#64517d 83%)}
   .enhanced #cover:not([hidden]){position:fixed;inset:0;z-index:50;overflow:auto}
+  .loading body{visibility:hidden}
   .cover-card{position:relative;isolation:isolate;overflow:hidden;inline-size:min(100%,42rem);margin:auto;padding:2.6rem clamp(1.4rem,6vw,4rem) 2.2rem;border:1px solid #fff9;border-radius:12px;background:var(--paper);box-shadow:0 24px 55px #352a4d75;text-align:center}
   .cover-card::after{content:"";position:absolute;inset:10px;border:1px solid #d7cbde;pointer-events:none;z-index:-1}
   .sprig{position:absolute;z-index:-1;width:clamp(78px,24%,160px);pointer-events:none}
@@ -720,9 +721,11 @@ we invite you to our wedding</p>
   <a class="pill outline" id="rsvp-link" hidden>Go to the RSVP form</a>
 </dialog>
 
+<script src="supabase-config.js"></script>
 <script>
-  // Edit this block before hosting. Use ISO dates with the venue's UTC offset, not the visitor's time zone.
-  const WEDDING = {
+  // Fallback details, used when Supabase isn't configured or can't be reached.
+  // Edit the live details in admin.html. Use ISO dates with the venue's UTC offset.
+  const SAMPLE_WEDDING = {
     preview: true,
     names: ['Name One', 'Name Two'],
     timeZone: 'Asia/Kolkata',
@@ -747,6 +750,51 @@ we invite you to our wedding</p>
     closingNote: 'Your presence would be the greatest gift we could receive!'
   };
 
+  const SUPABASE = window.WEDDING_SUPABASE?.url && window.WEDDING_SUPABASE?.anonKey ? window.WEDDING_SUPABASE : null;
+  const supabaseFetch = (path, options = {}) => fetch(`${SUPABASE.url}/rest/v1/${path}`, {
+    ...options,
+    headers: {apikey: SUPABASE.anonKey, Authorization: `Bearer ${SUPABASE.anonKey}`, 'Content-Type': 'application/json', ...options.headers}
+  }).then((response) => {
+    if (!response.ok) throw new Error(`Supabase request failed (${response.status})`);
+    return response;
+  });
+  const CACHE_KEY = 'lavender-wedding-details';
+  function mergeWedding(details) {
+    if (!details || typeof details !== 'object' || Array.isArray(details)) return SAMPLE_WEDDING;
+    const pick = (key, check) => check(details[key]) ? details[key] : SAMPLE_WEDDING[key];
+    const isText = (value) => typeof value === 'string';
+    const merged = {...SAMPLE_WEDDING};
+    for (const key of ['timeZone','inviteLine','dressCode','rsvpUrl','guestbookUrl','replyEmail','music','giftNote','closingNote']) merged[key] = pick(key, isText);
+    merged.preview = pick('preview', (value) => typeof value === 'boolean');
+    merged.names = pick('names', (value) => Array.isArray(value) && value.length === 2 && value.every(isText));
+    for (const key of ['dressColors','schedule','photos']) merged[key] = pick(key, Array.isArray);
+    for (const key of ['ceremony','reception']) merged[key] = {...SAMPLE_WEDDING[key], ...(details[key] || {})};
+    const envelope = details.envelopePhotos || {};
+    merged.envelopePhotos = {
+      back: {...SAMPLE_WEDDING.envelopePhotos.back, ...(envelope.back || {})},
+      front: {...SAMPLE_WEDDING.envelopePhotos.front, ...(envelope.front || {})}
+    };
+    return merged;
+  }
+  async function loadWedding() {
+    if (!SUPABASE) return SAMPLE_WEDDING;
+    const timeout = new AbortController();
+    const timer = setTimeout(() => timeout.abort(), 6000);
+    try {
+      const [row] = await (await supabaseFetch('wedding?id=eq.1&select=details', {signal: timeout.signal})).json();
+      if (!row?.details) throw new Error('No wedding details saved yet.');
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(row.details)); } catch {}
+      return mergeWedding(row.details);
+    } catch (error) {
+      console.warn('Using saved or sample wedding details:', error);
+      try { const cached = localStorage.getItem(CACHE_KEY); if (cached) return mergeWedding(JSON.parse(cached)); } catch {}
+      return SAMPLE_WEDDING;
+    } finally { clearTimeout(timer); }
+  }
+  document.documentElement.classList.add('loading');
+  loadWedding().then(startCard).finally(() => document.documentElement.classList.remove('loading'));
+
+  function startCard(WEDDING) {
   const $ = (id) => document.getElementById(id);
   const all = (selector) => [...document.querySelectorAll(selector)];
   const svgNS = 'http://www.w3.org/2000/svg';
@@ -1007,7 +1055,7 @@ we invite you to our wedding</p>
   const rsvpUrl = siteUrl(WEDDING.rsvpUrl);
   const guestUrl = siteUrl(WEDDING.guestbookUrl);
   const sendMail = (subject,body) => { location.href = `mailto:${mail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`; };
-  if (rsvpUrl || mail || WEDDING.preview) {
+  if (rsvpUrl || mail || SUPABASE || WEDDING.preview) {
     $('rsvp-open').hidden = false;
     $('rsvp-open').addEventListener('click', () => {
       $('rsvp-message').textContent = '';
@@ -1018,11 +1066,25 @@ we invite you to our wedding</p>
     if (rsvpUrl) {
       $('rsvp-form').hidden = true;
       $('rsvp-link').href = rsvpUrl; $('rsvp-link').hidden = false;
-    } else if (!mail) $('rsvp-intro').textContent = 'Try the RSVP flow. Preview responses aren’t sent.';
-    $('rsvp-form').addEventListener('submit', (event) => {
+    } else if (!mail && !SUPABASE) $('rsvp-intro').textContent = 'Try the RSVP flow. Preview responses aren’t sent.';
+    $('rsvp-form').addEventListener('submit', async (event) => {
       event.preventDefault();
-      const data = new FormData(event.currentTarget), name = data.get('name').trim();
-      if (!name) { $('rsvp-message').textContent = 'Enter your name to continue.'; event.currentTarget.elements.name.focus(); return; }
+      const form = event.currentTarget;
+      const data = new FormData(form), name = data.get('name').trim();
+      if (!name) { $('rsvp-message').textContent = 'Enter your name to continue.'; form.elements.name.focus(); return; }
+      if (SUPABASE) {
+        const button = form.querySelector('[type=submit]');
+        button.disabled = true; $('rsvp-message').textContent = 'Sending…';
+        try {
+          await supabaseFetch('rsvps', {method:'POST', body: JSON.stringify({name, attending: data.get('attending') === 'Yes, I will attend'})});
+          $('rsvp-message').textContent = 'Thank you! Your RSVP has been sent.';
+          form.reset();
+          return;
+        } catch (error) {
+          console.error('RSVP could not be saved:', error);
+          if (!mail) { $('rsvp-message').textContent = 'Your RSVP couldn’t be sent. Check your connection and try again.'; return; }
+        } finally { button.disabled = false; }
+      }
       if (mail) {
         sendMail(`RSVP for ${pair}`, `${name}\n${data.get('attending')}`);
         $('rsvp-message').textContent = 'Send the draft from your email app to complete your RSVP.';
@@ -1041,33 +1103,55 @@ we invite you to our wedding</p>
     $('guest-wish').value = wishIdeas[wishIdea++ % wishIdeas.length];
     $('guest-wish').focus();
   });
+  const showWish = (name, wish, date, atTop = true) => {
+    const card = document.createElement('li');
+    const top = document.createElement('header');
+    const who = document.createElement('strong'); who.textContent = name;
+    const when = document.createElement('time'); when.dateTime = date.toISOString(); when.textContent = date.toLocaleString();
+    const text = document.createElement('p'); text.textContent = wish;
+    top.append(who,when); card.append(top,text);
+    $('wishes')[atTop ? 'prepend' : 'append'](card); $('wishes').hidden = false;
+  };
   if (guestUrl) {
     $('guest-link').href = guestUrl; $('guest-link').hidden = false;
-  } else if (mail || WEDDING.preview) {
+  } else if (mail || SUPABASE || WEDDING.preview) {
     $('guestbook').hidden = false;
-    if (!mail) { $('guest-intro').textContent = 'Try leaving a wish. Preview messages aren’t sent.'; $('guest-intro').hidden = false; }
-    $('guestbook').addEventListener('submit', (event) => {
+    if (SUPABASE) {
+      supabaseFetch('wishes?select=name,message,created_at&order=created_at.desc&limit=100')
+        .then((response) => response.json())
+        .then((wishes) => wishes.forEach(({name,message,created_at}) => showWish(name, message, new Date(created_at), false)))
+        .catch((error) => console.warn('Wishes could not be loaded:', error));
+    } else if (!mail) { $('guest-intro').textContent = 'Try leaving a wish. Preview messages aren’t sent.'; $('guest-intro').hidden = false; }
+    $('guestbook').addEventListener('submit', async (event) => {
       event.preventDefault();
-      const data = new FormData(event.currentTarget), name = data.get('name').trim(), wish = data.get('wish').trim();
+      const form = event.currentTarget;
+      const data = new FormData(form), name = data.get('name').trim(), wish = data.get('wish').trim();
       if (!name || !wish) {
         $('guest-message').textContent = 'Enter your name and a wish to continue.';
-        event.currentTarget.elements[!name ? 'name' : 'wish'].focus();
+        form.elements[!name ? 'name' : 'wish'].focus();
         return;
+      }
+      if (SUPABASE) {
+        const button = form.querySelector('[type=submit]');
+        button.disabled = true; $('guest-message').textContent = 'Sending…';
+        try {
+          await supabaseFetch('wishes', {method:'POST', body: JSON.stringify({name, message: wish})});
+          showWish(name, wish, new Date());
+          $('guest-message').textContent = 'Thank you! Your wish has been shared.';
+          form.reset();
+          return;
+        } catch (error) {
+          console.error('Wish could not be saved:', error);
+          if (!mail) { $('guest-message').textContent = 'Your wish couldn’t be sent. Check your connection and try again.'; return; }
+        } finally { button.disabled = false; }
       }
       if (mail) {
         sendMail(`Wedding wish for ${pair}`, `${wish}\n\n${name}`);
         $('guest-message').textContent = 'Send the draft from your email app to share your wish.';
       } else {
-        const now = new Date();
-        const card = document.createElement('li');
-        const top = document.createElement('header');
-        const who = document.createElement('strong'); who.textContent = name;
-        const when = document.createElement('time'); when.dateTime = now.toISOString(); when.textContent = now.toLocaleString();
-        const text = document.createElement('p'); text.textContent = wish;
-        top.append(who,when); card.append(top,text);
-        $('wishes').prepend(card); $('wishes').hidden = false;
+        showWish(name, wish, new Date());
         $('guest-message').textContent = 'Preview only. Your wish wasn’t sent or saved.';
-        event.currentTarget.reset();
+        form.reset();
       }
     });
   } else { $('guest-intro').textContent = 'We look forward to seeing you on the day.'; $('guest-intro').hidden = false; }
@@ -1186,6 +1270,7 @@ we invite you to our wedding</p>
     event.preventDefault();
     history.pushState(null,'','#cover'); goToTop(); renderCover(); $('open').focus({preventScroll:true});
   });
+  }
 </script>
 </body>
 </html>

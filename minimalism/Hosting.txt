@@ -1,29 +1,68 @@
 Lavender wedding invitation — edit and host
 
-1. Open index.html in a text editor. Find `const WEDDING` near the bottom.
-   Replace both names, venue names/addresses, dates, dress code, and schedule.
-   Use full ISO date-times with the local UTC offset (e.g.
+The card reads its details from Supabase (project "wedding-invitation",
+region ap-south-1). Edit them in admin.html; the inline SAMPLE_WEDDING in
+index.html is only a fallback for when Supabase can't be reached.
+
+Admin panel (admin.html)
+
+1. Open admin.html on your hosted site (or through a local web server) and
+   sign in with the admin email and password. Public sign-ups are disabled;
+   only accounts listed in the `admins` table can edit. Change your
+   password under Account.
+2. Details: names, wording, ceremony and reception (times are entered as
+   they are at the venue, in the venue time zone), dress code and colour
+   swatches, schedule, envelope prints, gallery photos, music, RSVP and
+   guestbook settings, and preview mode. Save publishes immediately; the
+   card picks up changes on its next load. Removed or replaced uploads are
+   deleted from storage when you save.
+3. Replies: RSVPs (with CSV download) and guestbook wishes sent from the
+   card. Wishes are public on the card; delete any you don't want shown.
+   If you set an external RSVP form or guestbook link, the card sends
+   guests there instead.
+
+Supabase setup (already applied)
+
+- supabase/migrations/ holds the tables (wedding, admins, rsvps, wishes),
+  row-level security, and the public `wedding-media` storage bucket.
+  Guests can read the details and wishes and submit RSVPs and wishes;
+  only admins can change details, read or delete RSVPs, delete wishes, or
+  upload files.
+- supabase/config.toml disables public sign-ups. Keep `[auth.email]
+  enable_signup = true`: in the CLI config it switches email + password
+  sign-in on or off.
+- Apply schema changes with `supabase db push`; push auth settings with
+  `supabase config push`.
+- To add another admin, create the user in the Supabase dashboard
+  (Authentication > Users > Add user) and insert its id into `admins`
+  from the SQL editor.
+- supabase-config.js holds the project URL and the public anon key only.
+  Never put the service_role key or the database password in this folder.
+
+Fields (as stored in the `wedding.details` JSON)
+
+1. Use full ISO date-times with the local UTC offset (e.g.
    2027-10-23T18:30:00+05:30) and set `timeZone` to the venue’s IANA zone.
+   The admin panel does this for you.
    Give the reception an end time after the start for the calendar download.
    Set `preview` to false before publishing. Replace the sample dates first:
    turning off preview mode does not remove them.
 
 2. Optional settings:
    - Add HTTPS directions links to each event's `map`.
-   - Add an HTTPS RSVP form link (`rsvpUrl`) or a `replyEmail`. With email,
-     guests send their RSVP from their own email app. Without either one,
-     the RSVP button stays hidden outside preview mode.
-   - Add an HTTPS guestbook link (`guestbookUrl`) or use `replyEmail`.
-     The static site does not store or share guest replies or wishes.
+   - RSVPs and wishes are saved to Supabase unless you set an HTTPS RSVP
+     form link (`rsvpUrl`) or guestbook link (`guestbookUrl`). A
+     `replyEmail` is used as a backup when Supabase can't be reached:
+     guests then send their reply from their own email app.
    - Replace the two envelope samples in `envelopePhotos`. Set `back.src`
      to the file for the taller left print and `front.src` to the file for
      the overlapping right print. Update each `alt` to describe your photo.
-     Use portrait photos; the back print crops to 191:255 and the front to 167:219. Keep the
-     matching files in your upload. An empty or missing photo file shows
+     Use portrait photos; the back print crops to 191:255 and the front to 167:219. Uploads from the
+     admin panel are stored in Supabase. An empty or missing photo file shows
      an illustrated cat insert instead.
    - Add gallery photos to `photos`, for example
      `{src: 'photos/engagement.jpg', alt: 'Us in the garden'}`.
-     Use only photos you can publish. Upload the matching files too. Guests
+     Use only photos you can publish. Guests
      tap or swipe through the 3D gallery and tap the front photo to open a
      full-screen viewer with thumbnails. The gallery never moves on its own.
    - `inviteLine` and `closingNote` set the invitation and footer wording.
@@ -32,14 +71,15 @@ Lavender wedding invitation — edit and host
    - Each `schedule` entry is [time, activity, optional icon]. Icons are
      'rings', 'glasses', 'cake', or 'music'.
    - `giftNote` is shown when guests open the gift box.
-   - Set `music` to a local audio file you can publish, e.g. 'music.mp3'.
-     Upload it alongside the HTML. Music is opt-in; the spinning music
+   - Set `music` to an audio file you can publish (upload it in the admin
+     panel). Music is opt-in; the spinning music
      button appears only when a file is set.
 
 3. Open index.html in a browser. Try Open invitation, confirm the times,
    RSVP, calendar, and optional links. Envelope photos and flower sprigs
-   float gently while visible; the site respects reduced-motion settings. Upload index.html and its photo
-   files (keeping their folder paths) to any static host. For GitHub Pages,
+   float gently while visible; the site respects reduced-motion settings. Upload index.html, admin.html,
+   supabase-config.js, and the photos folder (keeping their folder paths)
+   to any static host. For GitHub Pages,
    place them in the root of your chosen branch and
    select that branch and / (root) under Settings > Pages > Build and
    deployment > Deploy from a branch.

@@ -1,0 +1,903 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f5eef7">
+<title>Invitation editor</title>
+<style>
+  :root{color-scheme:light;--ink:#463457;--ink-soft:#5d4a70;--accent:#604580;--violet:#71538e;--light:#f5eef7;--paper:#fcf9f7;--line:#cbbbd5;--line-soft:#e4d9ea;--cream:#f4ece4;--gold:#b0894a;--danger:#9b2f4a;--ok:#3f6b4e;--serif:"Bodoni MT","Iowan Old Style",Georgia,serif;--sans:system-ui,sans-serif;--ease:cubic-bezier(.2,.8,.2,1)}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html{scroll-padding-top:88px}
+  body{margin:0;min-height:100svh;color:var(--ink);background:var(--light);font:1rem/1.5 var(--sans)}
+  h1,h2,h3,p,ul,ol,dl,dd,fieldset{margin:0}
+  fieldset{padding:0;border:0;min-width:0}
+  h1,h2{font-family:var(--serif);font-weight:400;line-height:1.1;text-wrap:balance}
+  h2{font-size:1.125rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
+  h3{font-size:.9375rem;font-weight:600}
+  a{color:var(--accent)}
+  button,input,textarea,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  img{display:block;max-width:100%}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .visually-hidden{position:absolute!important;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* Controls */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:40px;padding:.5rem 1.2rem;border:1px solid var(--accent);border-radius:999px;background:var(--accent);color:#fff;font-size:.875rem;font-weight:600;text-decoration:none;white-space:nowrap;transition:background-color .15s var(--ease),border-color .15s var(--ease),color .15s var(--ease)}
+  .btn:hover{background:var(--ink);border-color:var(--ink)}
+  .btn:disabled{cursor:not-allowed;opacity:.55}
+  .btn.quiet{background:transparent;color:var(--accent);border-color:var(--line)}
+  .btn.quiet:hover{background:#fff;border-color:var(--accent)}
+  .btn.small{min-height:32px;padding:.25rem .85rem;font-size:.8125rem}
+  .btn.danger{background:transparent;color:var(--danger);border-color:#e3c3cc}
+  .btn.danger:hover{background:#fbeff2;border-color:var(--danger)}
+  .icon-btn{display:inline-grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--ink);font-size:1rem;line-height:1;transition:background-color .15s,border-color .15s}
+  .icon-btn:hover{background:#fff;border-color:var(--accent)}
+  .icon-btn:disabled{opacity:.35;cursor:not-allowed;background:transparent;border-color:var(--line)}
+  .icon-btn.danger{color:var(--danger)}
+  .field{display:grid;gap:.35rem;min-width:0}
+  .field>span,.label{font-size:.8125rem;font-weight:600;color:var(--ink)}
+  .hint{font-size:.8125rem;color:var(--ink-soft)}
+  input[type=text],input[type=email],input[type=url],input[type=password],input[type=time],input[type=datetime-local],input:not([type]),select,textarea{width:100%;min-height:42px;padding:.55rem .75rem;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:.9375rem;transition:border-color .15s,box-shadow .15s}
+  textarea{min-height:84px;resize:vertical;line-height:1.5}
+  input:hover,select:hover,textarea:hover{border-color:#b39fc2}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px #60458026}
+  input[aria-invalid=true],textarea[aria-invalid=true]{border-color:var(--danger);box-shadow:0 0 0 3px #9b2f4a1f}
+  input[type=color]{width:42px;height:42px;padding:3px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer}
+  .toggle{display:flex;align-items:flex-start;gap:.75rem;cursor:pointer}
+  .toggle input{appearance:none;flex:none;position:relative;width:42px;height:24px;margin:2px 0 0;border-radius:999px;background:#d9cde1;cursor:pointer;transition:background-color .2s var(--ease)}
+  .toggle input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #46345740;transition:transform .2s var(--ease)}
+  .toggle input:checked{background:var(--accent)}
+  .toggle input:checked::after{transform:translateX(18px)}
+  .toggle strong{display:block;font-size:.9375rem;font-weight:600}
+  .row{display:grid;gap:1rem}
+  @media (min-width:640px){.row.two{grid-template-columns:1fr 1fr}.row.three{grid-template-columns:repeat(3,1fr)}}
+  .message{min-height:1.25rem;font-size:.875rem}
+  .message.error{color:var(--danger)}
+  .message.ok{color:var(--ok)}
+
+  /* Sign in */
+  .signin{display:grid;place-items:center;min-height:100svh;padding:1.5rem}
+  .signin-panel{width:100%;max-width:380px;padding:2.25rem 2rem 2rem;border:1px solid var(--line-soft);border-radius:14px;background:var(--paper);box-shadow:0 18px 40px -24px #46345759}
+  .signin-panel h1{font-size:2rem;margin-bottom:.5rem}
+  .signin-panel>p{color:var(--ink-soft);font-size:.9375rem;margin-bottom:1.5rem}
+  .signin-panel form{display:grid;gap:1rem}
+  .signin-panel .btn{width:100%;min-height:44px;margin-top:.25rem}
+  .seal{width:56px;height:56px;margin-bottom:1.25rem;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--cream);font-family:var(--serif);font-size:1.5rem}
+
+  /* App shell */
+  .topbar{position:sticky;top:0;z-index:20;background:var(--light);border-bottom:1px solid var(--line-soft)}
+  .topbar-inner{display:flex;align-items:center;gap:1rem 1.5rem;flex-wrap:wrap;max-width:1120px;margin:0 auto;padding:.75rem 1.25rem}
+  .brand{display:grid;margin-right:auto;min-width:0}
+  .brand small{font-size:.75rem;color:var(--ink-soft)}
+  .brand strong{font-family:var(--serif);font-size:1.375rem;font-weight:400;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tabs{display:flex;gap:.25rem;order:3;width:100%}
+  @media (min-width:760px){.tabs{order:0;width:auto}}
+  .tabs button{min-height:36px;padding:.35rem .9rem;border:0;border-radius:999px;background:transparent;font-size:.875rem;font-weight:600;color:var(--ink-soft)}
+  .tabs button:hover{background:#ebe1f0;color:var(--ink)}
+  .tabs button[aria-selected=true]{background:var(--ink);color:var(--cream)}
+  .top-actions{display:flex;gap:.5rem}
+  .badge{display:inline-grid;place-items:center;min-width:1.4em;height:1.4em;margin-left:.35rem;padding:0 .35em;border-radius:999px;background:var(--gold);color:#fff;font-size:.6875rem}
+
+  .layout{max-width:1120px;margin:0 auto;padding:1.5rem 1.25rem 7rem}
+  @media (min-width:960px){.layout.with-nav{display:grid;grid-template-columns:200px minmax(0,1fr);gap:2.5rem}}
+  .section-nav{display:none}
+  @media (min-width:960px){
+    .section-nav{display:block;position:sticky;top:96px;align-self:start}
+    .section-nav ol{list-style:none;padding:0;display:grid;gap:.125rem;border-left:1px solid var(--line)}
+    .section-nav a{display:block;margin-left:-1px;padding:.35rem .9rem;border-left:2px solid transparent;color:var(--ink-soft);font-size:.875rem;text-decoration:none}
+    .section-nav a:hover{color:var(--ink);border-left-color:var(--line)}
+    .section-nav a[aria-current=true]{color:var(--ink);font-weight:600;border-left-color:var(--accent)}
+  }
+  .panel-stack{display:grid;gap:1.25rem;max-width:760px}
+  .panel{padding:1.5rem;border:1px solid var(--line-soft);border-radius:12px;background:var(--paper)}
+  @media (min-width:640px){.panel{padding:1.75rem 2rem}}
+  .panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:1.25rem}
+  .panel-head p{margin-top:.35rem;color:var(--ink-soft);font-size:.875rem;max-width:58ch}
+  .panel>.row+.row,.panel>.field+.field,.panel>.row+.field,.panel>.field+.row{margin-top:1rem}
+  .divider{margin:1.5rem 0 1.25rem;border:0;border-top:1px solid var(--line-soft)}
+
+  /* Repeatable lists */
+  .list{display:grid;gap:.625rem;list-style:none;padding:0}
+  .list:empty{display:none}
+  .list-row{display:grid;align-items:center;gap:.5rem}
+  .schedule-row{grid-template-columns:110px minmax(0,1fr) 130px auto}
+  .color-row{grid-template-columns:auto minmax(0,1fr) auto}
+  @media (max-width:639px){.schedule-row{grid-template-columns:96px minmax(0,1fr) auto}.schedule-row select{grid-column:1/3}}
+  .empty{padding:1rem;border:1px dashed var(--line);border-radius:8px;color:var(--ink-soft);font-size:.875rem;text-align:center}
+  .add-row{margin-top:.875rem}
+
+  /* Media */
+  .envelope-grid{display:grid;gap:1.25rem}
+  @media (min-width:640px){.envelope-grid{grid-template-columns:1fr 1fr}}
+  .media-slot{display:grid;grid-template-columns:96px minmax(0,1fr);gap:1rem;align-items:start}
+  .thumb{position:relative;overflow:hidden;width:96px;aspect-ratio:3/4;border-radius:8px;background:#ebe1f0;border:1px solid var(--line-soft)}
+  .thumb img{width:100%;height:100%;object-fit:cover}
+  .thumb-empty{position:absolute;inset:0;display:grid;place-items:center;padding:.5rem;font-size:.75rem;color:var(--ink-soft);text-align:center}
+  .media-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem}
+  .gallery{display:grid;gap:.75rem;list-style:none;padding:0}
+  .gallery li{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:.875rem;align-items:center;padding:.625rem;border:1px solid var(--line-soft);border-radius:10px;background:#fff}
+  .gallery .thumb{width:72px;aspect-ratio:1}
+  .gallery-tools{display:flex;gap:.375rem}
+  .dropzone{display:grid;place-items:center;gap:.25rem;margin-top:.875rem;padding:1.25rem;border:1px dashed #b39fc2;border-radius:10px;background:#fff;text-align:center;font-size:.875rem;color:var(--ink-soft);transition:background-color .15s,border-color .15s}
+  .dropzone.over{border-color:var(--accent);background:#f3ecf7}
+  .upload-progress{font-size:.8125rem;color:var(--accent)}
+  .music-now{display:grid;gap:.625rem}
+  .music-now audio{width:100%;max-width:420px}
+
+  /* Save bar */
+  .savebar{position:fixed;left:0;right:0;bottom:0;z-index:20;border-top:1px solid var(--line-soft);background:var(--paper);box-shadow:0 -8px 24px -20px #46345766}
+  .savebar-inner{display:flex;align-items:center;gap:1rem;max-width:1120px;margin:0 auto;padding:.75rem 1.25rem}
+  .savebar .status{margin-right:auto;font-size:.875rem;color:var(--ink-soft)}
+  .savebar .status.dirty{color:var(--ink);font-weight:600}
+  .savebar .status.error{color:var(--danger);font-weight:600}
+  .savebar .status.ok{color:var(--ok)}
+
+  /* Replies */
+  .summary{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;margin-bottom:1rem;font-size:.9375rem}
+  .summary b{font-family:var(--serif);font-size:1.5rem;font-weight:400;margin-right:.35rem}
+  .table-wrap{overflow-x:auto;border:1px solid var(--line-soft);border-radius:10px;background:#fff}
+  table{width:100%;border-collapse:collapse;font-size:.875rem}
+  th,td{padding:.7rem .9rem;text-align:left;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+  th{font-size:.75rem;font-weight:600;color:var(--ink-soft);background:#faf6fb}
+  tr:last-child td{border-bottom:0}
+  td.actions{text-align:right;width:1%}
+  .pill-yes,.pill-no{display:inline-block;padding:.1rem .6rem;border-radius:999px;font-size:.75rem;font-weight:600}
+  .pill-yes{background:#e6f0e8;color:var(--ok)}
+  .pill-no{background:#f3e8ec;color:var(--danger)}
+  .wish-list{display:grid;gap:.75rem;list-style:none;padding:0}
+  .wish-list li{padding:1rem 1.125rem;border:1px solid var(--line-soft);border-radius:10px;background:#fff}
+  .wish-list header{display:flex;align-items:center;gap:.75rem;margin-bottom:.35rem}
+  .wish-list header strong{margin-right:auto}
+  .wish-list time{font-size:.75rem;color:var(--ink-soft)}
+  .wish-list p{font-size:.9375rem;line-height:1.6;overflow-wrap:anywhere;white-space:pre-line}
+  .loading-line{height:14px;border-radius:7px;background:linear-gradient(90deg,#ebe1f0,#f5eef7,#ebe1f0);background-size:200% 100%;animation:shimmer 1.4s linear infinite}
+  @keyframes shimmer{to{background-position:-200% 0}}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="supabase-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<section class="signin" id="signin" hidden>
+  <div class="signin-panel">
+    <div class="seal" aria-hidden="true">&amp;</div>
+    <h1>Invitation editor</h1>
+    <p>Sign in to update the wedding details your guests see.</p>
+    <form id="signin-form" novalidate>
+      <label class="field"><span>Email</span><input type="email" name="email" autocomplete="username" required></label>
+      <label class="field"><span>Password</span><input type="password" name="password" autocomplete="current-password" required></label>
+      <button class="btn" type="submit">Sign in</button>
+      <p class="message error" id="signin-message" role="alert"></p>
+    </form>
+  </div>
+</section>
+
+<section class="signin" id="setup-error" hidden>
+  <div class="signin-panel">
+    <h1>Editor unavailable</h1>
+    <p id="setup-error-text">The editor couldn’t connect to Supabase.</p>
+  </div>
+</section>
+
+<div id="app" hidden>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><small>Invitation editor</small><strong id="brand-names">Your wedding</strong></div>
+      <div class="tabs" role="tablist" aria-label="Editor sections">
+        <button type="button" role="tab" id="tab-details" aria-controls="view-details" aria-selected="true">Details</button>
+        <button type="button" role="tab" id="tab-replies" aria-controls="view-replies" aria-selected="false" tabindex="-1">Replies<span class="badge" id="reply-count" hidden></span></button>
+        <button type="button" role="tab" id="tab-account" aria-controls="view-account" aria-selected="false" tabindex="-1">Account</button>
+      </div>
+      <div class="top-actions">
+        <a class="btn quiet small" href="index.html" target="_blank" rel="noopener">View card</a>
+        <button type="button" class="btn quiet small" id="sign-out">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Details -->
+  <div class="layout with-nav" id="view-details" role="tabpanel" aria-labelledby="tab-details">
+    <nav class="section-nav" aria-label="Detail sections">
+      <ol>
+        <li><a href="#sec-couple">Couple &amp; wording</a></li>
+        <li><a href="#sec-events">Ceremony &amp; reception</a></li>
+        <li><a href="#sec-dress">Dress code</a></li>
+        <li><a href="#sec-schedule">Schedule</a></li>
+        <li><a href="#sec-photos">Photos</a></li>
+        <li><a href="#sec-music">Music</a></li>
+        <li><a href="#sec-replies">RSVP &amp; guestbook</a></li>
+        <li><a href="#sec-publish">Preview mode</a></li>
+      </ol>
+    </nav>
+    <form class="panel-stack" id="details-form" novalidate>
+      <section class="panel" id="sec-couple" aria-labelledby="h-couple">
+        <div class="panel-head"><div><h2 id="h-couple">Couple &amp; wording</h2><p>Names appear on the cover, the envelope, and the page title.</p></div></div>
+        <div class="row two">
+          <label class="field"><span>First name</span><input data-path="names.0" maxlength="60" required></label>
+          <label class="field"><span>Second name</span><input data-path="names.1" maxlength="60" required></label>
+        </div>
+        <label class="field"><span>Invitation line</span><textarea data-path="inviteLine" maxlength="300" rows="2"></textarea><small class="hint">Shown above your names. Line breaks are kept.</small></label>
+        <div class="row two">
+          <label class="field"><span>Gift box note</span><textarea data-path="giftNote" maxlength="400" rows="3"></textarea></label>
+          <label class="field"><span>Closing note</span><textarea data-path="closingNote" maxlength="400" rows="3"></textarea></label>
+        </div>
+      </section>
+
+      <section class="panel" id="sec-events" aria-labelledby="h-events">
+        <div class="panel-head"><div><h2 id="h-events">Ceremony &amp; reception</h2><p>Enter times as they are at the venue. Guests see them in the venue’s time zone, wherever they are.</p></div></div>
+        <label class="field"><span>Venue time zone</span><input data-path="timeZone" id="time-zone" list="time-zones" autocomplete="off" spellcheck="false" required><datalist id="time-zones"></datalist><small class="hint">For example Asia/Kolkata or Europe/London.</small></label>
+        <hr class="divider">
+        <h3>Ceremony</h3>
+        <div class="row two" style="margin-top:.75rem">
+          <label class="field"><span>Starts</span><input type="datetime-local" data-time="ceremony.starts"></label>
+          <label class="field"><span>Venue</span><input data-path="ceremony.venue" maxlength="120"></label>
+        </div>
+        <div class="row two">
+          <label class="field"><span>Address</span><input data-path="ceremony.address" maxlength="200"></label>
+          <label class="field"><span>Directions link</span><input type="url" data-path="ceremony.map" data-url placeholder="https://maps.google.com/…"></label>
+        </div>
+        <hr class="divider">
+        <h3>Reception</h3>
+        <div class="row two" style="margin-top:.75rem">
+          <label class="field"><span>Starts</span><input type="datetime-local" data-time="reception.starts"></label>
+          <label class="field"><span>Ends</span><input type="datetime-local" data-time="reception.ends"><small class="hint">Needed for the “Add to calendar” button.</small></label>
+        </div>
+        <div class="row three">
+          <label class="field"><span>Venue</span><input data-path="reception.venue" maxlength="120"></label>
+          <label class="field"><span>Address</span><input data-path="reception.address" maxlength="200"></label>
+          <label class="field"><span>Directions link</span><input type="url" data-path="reception.map" data-url placeholder="https://…"></label>
+        </div>
+      </section>
+
+      <section class="panel" id="sec-dress" aria-labelledby="h-dress">
+        <div class="panel-head"><div><h2 id="h-dress">Dress code</h2><p>Colour suggestions appear as swatches under the dress code.</p></div></div>
+        <label class="field"><span>Dress code</span><input data-path="dressCode" maxlength="160"></label>
+        <p class="label" style="margin-top:1.25rem;margin-bottom:.5rem">Colour suggestions</p>
+        <ul class="list" id="colors"></ul>
+        <p class="empty" id="colors-empty">No colours yet. Swatches stay hidden on the card.</p>
+        <button type="button" class="btn quiet small add-row" id="add-color">Add colour</button>
+      </section>
+
+      <section class="panel" id="sec-schedule" aria-labelledby="h-schedule">
+        <div class="panel-head"><div><h2 id="h-schedule">Schedule</h2><p>Shown in the order listed. The icon is optional.</p></div></div>
+        <ul class="list" id="schedule"></ul>
+        <p class="empty" id="schedule-empty">No schedule items yet.</p>
+        <button type="button" class="btn quiet small add-row" id="add-schedule">Add item</button>
+      </section>
+
+      <section class="panel" id="sec-photos" aria-labelledby="h-photos">
+        <div class="panel-head"><div><h2 id="h-photos">Photos</h2><p>Use portrait photos for the envelope prints. Large photos are resized before upload.</p></div></div>
+        <div class="envelope-grid">
+          <div class="media-slot" data-slot="back">
+            <div class="thumb"><span class="thumb-empty">Cat illustration</span></div>
+            <div class="field">
+              <span>Envelope print, back</span>
+              <small class="hint">The taller print on the left.</small>
+              <input data-path="envelopePhotos.back.alt" maxlength="160" aria-label="Back print description" placeholder="Describe the photo">
+              <div class="media-actions">
+                <label class="btn quiet small">Upload<input type="file" accept="image/*" class="visually-hidden" data-upload="back"></label>
+                <button type="button" class="btn danger small" data-clear="back">Remove</button>
+              </div>
+              <p class="upload-progress" role="status"></p>
+            </div>
+          </div>
+          <div class="media-slot" data-slot="front">
+            <div class="thumb"><span class="thumb-empty">Cat illustration</span></div>
+            <div class="field">
+              <span>Envelope print, front</span>
+              <small class="hint">The overlapping print on the right.</small>
+              <input data-path="envelopePhotos.front.alt" maxlength="160" aria-label="Front print description" placeholder="Describe the photo">
+              <div class="media-actions">
+                <label class="btn quiet small">Upload<input type="file" accept="image/*" class="visually-hidden" data-upload="front"></label>
+                <button type="button" class="btn danger small" data-clear="front">Remove</button>
+              </div>
+              <p class="upload-progress" role="status"></p>
+            </div>
+          </div>
+        </div>
+        <hr class="divider">
+        <h3>Gallery</h3>
+        <p class="hint" style="margin:.25rem 0 .875rem">Guests swipe through these in order. Without photos, the card shows illustrated placeholders.</p>
+        <ul class="gallery" id="gallery"></ul>
+        <label class="dropzone" id="gallery-drop">
+          <strong style="color:var(--accent)">Add gallery photos</strong>
+          <span>Choose files or drop them here</span>
+          <input type="file" accept="image/*" multiple class="visually-hidden" id="gallery-input">
+        </label>
+        <p class="upload-progress" id="gallery-progress" role="status"></p>
+      </section>
+
+      <section class="panel" id="sec-music" aria-labelledby="h-music">
+        <div class="panel-head"><div><h2 id="h-music">Music</h2><p>Guests can start it from the music button. It never plays on its own.</p></div></div>
+        <div class="music-now">
+          <p class="hint" id="music-empty">No music. The music button stays hidden.</p>
+          <audio id="music-player" controls preload="none" hidden></audio>
+          <div class="media-actions">
+            <label class="btn quiet small"><span id="music-upload-label">Upload audio</span><input type="file" accept="audio/*" class="visually-hidden" id="music-input"></label>
+            <button type="button" class="btn danger small" id="music-clear" hidden>Remove</button>
+          </div>
+          <p class="upload-progress" id="music-progress" role="status"></p>
+        </div>
+      </section>
+
+      <section class="panel" id="sec-replies" aria-labelledby="h-replies-settings">
+        <div class="panel-head"><div><h2 id="h-replies-settings">RSVP &amp; guestbook</h2><p>Leave both links empty to collect RSVPs and wishes here, under Replies.</p></div></div>
+        <div class="row two">
+          <label class="field"><span>External RSVP form</span><input type="url" data-path="rsvpUrl" data-url placeholder="https://…"></label>
+          <label class="field"><span>External guestbook</span><input type="url" data-path="guestbookUrl" data-url placeholder="https://…"></label>
+        </div>
+        <label class="field"><span>Reply email</span><input type="email" data-path="replyEmail" data-email placeholder="you@example.com"><small class="hint">Optional backup: if Supabase can’t be reached, guests can reply by email instead.</small></label>
+      </section>
+
+      <section class="panel" id="sec-publish" aria-labelledby="h-publish">
+        <div class="panel-head"><div><h2 id="h-publish">Preview mode</h2></div></div>
+        <label class="toggle"><input type="checkbox" data-path="preview" data-bool><span><strong>Show “Template preview” notes</strong><span class="hint">Turn this off once your real names, dates, and venues are in.</span></span></label>
+      </section>
+    </form>
+  </div>
+
+  <!-- Replies -->
+  <div class="layout" id="view-replies" role="tabpanel" aria-labelledby="tab-replies" hidden>
+    <div class="panel-stack">
+      <section class="panel" aria-labelledby="h-rsvps">
+        <div class="panel-head">
+          <div><h2 id="h-rsvps">RSVPs</h2></div>
+          <button type="button" class="btn quiet small" id="export-rsvps" disabled>Download CSV</button>
+        </div>
+        <div class="summary" id="rsvp-summary" hidden></div>
+        <div id="rsvp-body"><div class="loading-line"></div></div>
+      </section>
+      <section class="panel" aria-labelledby="h-wishes">
+        <div class="panel-head"><div><h2 id="h-wishes">Guestbook wishes</h2><p>Wishes are public on the card. Delete any you don’t want shown.</p></div></div>
+        <div id="wish-body"><div class="loading-line"></div></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Account -->
+  <div class="layout" id="view-account" role="tabpanel" aria-labelledby="tab-account" hidden>
+    <div class="panel-stack">
+      <section class="panel" aria-labelledby="h-account">
+        <div class="panel-head"><div><h2 id="h-account">Account</h2><p>Signed in as <strong id="account-email"></strong>.</p></div></div>
+        <form id="password-form" class="row" novalidate style="max-width:360px">
+          <label class="field"><span>New password</span><input type="password" name="password" autocomplete="new-password" minlength="10" required><small class="hint">At least 10 characters.</small></label>
+          <label class="field"><span>Repeat new password</span><input type="password" name="confirm" autocomplete="new-password" required></label>
+          <div><button class="btn" type="submit">Change password</button></div>
+          <p class="message" id="password-message" role="status"></p>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <div class="savebar" id="savebar">
+    <div class="savebar-inner">
+      <p class="status" id="save-status" role="status">All changes saved</p>
+      <button type="button" class="btn quiet" id="discard" hidden>Undo changes</button>
+      <button type="button" class="btn" id="save" disabled>Save changes</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const BUCKET = 'wedding-media';
+  const ICONS = [['', 'No icon'], ['rings', 'Rings'], ['glasses', 'Glasses'], ['cake', 'Cake'], ['music', 'Music']];
+  const config = window.WEDDING_SUPABASE;
+
+  function showOnly(id) { for (const view of ['signin', 'setup-error', 'app']) $(view).hidden = view !== id; }
+  if (!config?.url || !config?.anonKey || !window.supabase) {
+    $('setup-error-text').textContent = !window.supabase
+      ? 'The Supabase library couldn’t load. Check your connection and reload the page.'
+      : 'Add your Supabase URL and anon key to supabase-config.js.';
+    showOnly('setup-error');
+    throw new Error('Supabase is not configured.');
+  }
+  const db = window.supabase.createClient(config.url, config.anonKey);
+  const publicPrefix = `${config.url}/storage/v1/object/public/${BUCKET}/`;
+
+  /* ---------- Time zone helpers ---------- */
+  const validZone = (zone) => { try { new Intl.DateTimeFormat('en', {timeZone: zone}); return true; } catch { return false; } };
+  function wallParts(date, zone) {
+    return Object.fromEntries(new Intl.DateTimeFormat('en-US', {timeZone: zone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit'})
+      .formatToParts(date).map(({type, value}) => [type, value]));
+  }
+  function offsetMinutes(date, zone) {
+    const p = wallParts(date, zone);
+    return Math.round((Date.UTC(+p.year, p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - date.getTime()) / 60000);
+  }
+  function isoToLocal(iso, zone) {
+    const date = new Date(iso || '');
+    if (!iso || Number.isNaN(date.getTime())) return '';
+    const p = wallParts(date, zone);
+    return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+  }
+  function localToIso(local, zone) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(local || '');
+    if (!match) return '';
+    const [, y, m, d, h, min] = match.map(Number);
+    const guess = Date.UTC(y, m - 1, d, h, min);
+    let offset = offsetMinutes(new Date(guess), zone);
+    offset = offsetMinutes(new Date(guess - offset * 60000), zone);
+    const abs = Math.abs(offset), pad = (n) => String(n).padStart(2, '0');
+    return `${match[0]}:00${offset < 0 ? '-' : '+'}${pad(Math.floor(abs / 60))}:${pad(abs % 60)}`;
+  }
+  try { $('time-zones').append(...Intl.supportedValuesOf('timeZone').map((zone) => new Option(zone))); } catch {}
+
+  /* ---------- State ---------- */
+  let saved = null;     // details as last saved
+  let draft = null;     // details being edited
+  let times = {};       // datetime-local values keyed by path
+  const sessionUploads = new Set();
+  const clone = (value) => JSON.parse(JSON.stringify(value));
+  const getPath = (obj, path) => path.split('.').reduce((value, key) => value?.[key], obj);
+  function setPath(obj, path, value) {
+    const keys = path.split('.'), last = keys.pop();
+    const parent = keys.reduce((value, key) => (value[key] ??= /^\d+$/.test(key) ? [] : {}), obj);
+    parent[last] = value;
+  }
+  function normalise(details) {
+    const d = clone(details || {});
+    d.names = Array.isArray(d.names) ? [d.names[0] || '', d.names[1] || ''] : ['', ''];
+    d.ceremony ??= {}; d.reception ??= {};
+    d.envelopePhotos ??= {}; d.envelopePhotos.back ??= {src: '', alt: ''}; d.envelopePhotos.front ??= {src: '', alt: ''};
+    for (const key of ['dressColors', 'schedule', 'photos']) if (!Array.isArray(d[key])) d[key] = [];
+    d.preview = d.preview !== false;
+    d.timeZone ||= 'Asia/Kolkata';
+    return d;
+  }
+
+  /* ---------- Dirty state & save bar ---------- */
+  let status = 'saved';
+  function setStatus(kind, text) {
+    status = kind;
+    $('save-status').className = `status ${kind === 'dirty' ? 'dirty' : kind === 'error' ? 'error' : kind === 'ok' ? 'ok' : ''}`;
+    $('save-status').textContent = text;
+    $('save').disabled = !['dirty', 'error'].includes(kind);
+    $('discard').hidden = !['dirty', 'error'].includes(kind);
+  }
+  const markDirty = () => { if (status !== 'saving') setStatus('dirty', 'Unsaved changes'); };
+  addEventListener('beforeunload', (event) => { if (['dirty', 'error'].includes(status)) event.preventDefault(); });
+
+  /* ---------- Render ---------- */
+  function render() {
+    for (const input of document.querySelectorAll('[data-path]')) {
+      const value = getPath(draft, input.dataset.path);
+      if (input.dataset.bool !== undefined) input.checked = Boolean(value);
+      else input.value = value ?? '';
+      input.removeAttribute('aria-invalid');
+    }
+    const zone = validZone(draft.timeZone) ? draft.timeZone : 'UTC';
+    times = {};
+    for (const input of document.querySelectorAll('[data-time]')) {
+      input.value = times[input.dataset.time] = isoToLocal(getPath(draft, input.dataset.time), zone);
+      input.removeAttribute('aria-invalid');
+    }
+    renderColors(); renderSchedule(); renderEnvelope(); renderGallery(); renderMusic(); renderBrand();
+  }
+  function renderBrand() {
+    const names = draft.names.filter(Boolean);
+    $('brand-names').textContent = names.length ? names.join(' & ') : 'Your wedding';
+    document.title = `${names.length ? names.join(' & ') + ' · ' : ''}Invitation editor`;
+  }
+  const iconButton = (label, text, onClick, extra = '') => {
+    const button = document.createElement('button');
+    button.type = 'button'; button.className = `icon-btn ${extra}`; button.setAttribute('aria-label', label); button.title = label; button.textContent = text;
+    button.addEventListener('click', onClick);
+    return button;
+  };
+  function renderColors() {
+    $('colors').replaceChildren(...draft.dressColors.map((swatch, index) => {
+      const li = document.createElement('li'); li.className = 'list-row color-row';
+      const picker = document.createElement('input'); picker.type = 'color'; picker.value = /^#[0-9a-f]{6}$/i.test(swatch.color) ? swatch.color : '#9a7fb4';
+      picker.setAttribute('aria-label', `Colour ${index + 1}`);
+      picker.addEventListener('input', () => { swatch.color = picker.value; markDirty(); });
+      const name = document.createElement('input'); name.value = swatch.name || ''; name.maxLength = 40; name.placeholder = 'Colour name';
+      name.setAttribute('aria-label', `Colour ${index + 1} name`);
+      name.addEventListener('input', () => { swatch.name = name.value; markDirty(); });
+      li.append(picker, name, iconButton(`Remove colour ${index + 1}`, '✕', () => { draft.dressColors.splice(index, 1); renderColors(); markDirty(); }, 'danger'));
+      return li;
+    }));
+    $('colors-empty').hidden = draft.dressColors.length > 0;
+  }
+  function renderSchedule() {
+    $('schedule').replaceChildren(...draft.schedule.map((item, index) => {
+      const li = document.createElement('li'); li.className = 'list-row schedule-row';
+      const time = document.createElement('input'); time.type = 'time'; time.value = item[0] || ''; time.setAttribute('aria-label', `Item ${index + 1} time`);
+      time.addEventListener('input', () => { item[0] = time.value; markDirty(); });
+      const text = document.createElement('input'); text.value = item[1] || ''; text.maxLength = 80; text.placeholder = 'Activity'; text.setAttribute('aria-label', `Item ${index + 1} activity`);
+      text.addEventListener('input', () => { item[1] = text.value; markDirty(); });
+      const icon = document.createElement('select'); icon.setAttribute('aria-label', `Item ${index + 1} icon`);
+      icon.append(...ICONS.map(([value, label]) => new Option(label, value, false, (item[2] || '') === value)));
+      icon.addEventListener('change', () => { item[2] = icon.value; markDirty(); });
+      li.append(time, text, icon, iconButton(`Remove item ${index + 1}`, '✕', () => { draft.schedule.splice(index, 1); renderSchedule(); markDirty(); }, 'danger'));
+      return li;
+    }));
+    $('schedule-empty').hidden = draft.schedule.length > 0;
+  }
+  function setThumb(container, src, alt = '') {
+    const empty = container.querySelector('.thumb-empty');
+    let img = container.querySelector('img');
+    if (src) {
+      if (!img) { img = new Image(); container.prepend(img); }
+      if (img.getAttribute('src') !== src) img.src = src;
+      img.alt = alt; empty.hidden = true;
+    } else { img?.remove(); empty.hidden = false; }
+  }
+  function renderEnvelope() {
+    for (const slot of ['back', 'front']) {
+      const root = document.querySelector(`[data-slot="${slot}"]`);
+      const photo = draft.envelopePhotos[slot];
+      setThumb(root.querySelector('.thumb'), photo.src, photo.alt);
+      root.querySelector('[data-clear]').hidden = !photo.src;
+    }
+  }
+  function renderGallery() {
+    const photos = draft.photos;
+    $('gallery').replaceChildren(...photos.map((photo, index) => {
+      const li = document.createElement('li');
+      const thumb = document.createElement('div'); thumb.className = 'thumb';
+      thumb.innerHTML = '<span class="thumb-empty" hidden></span>';
+      setThumb(thumb, photo.src);
+      const alt = document.createElement('input'); alt.value = photo.alt || ''; alt.maxLength = 160; alt.placeholder = 'Describe the photo';
+      alt.setAttribute('aria-label', `Photo ${index + 1} description`);
+      alt.addEventListener('input', () => { photo.alt = alt.value; markDirty(); });
+      const tools = document.createElement('div'); tools.className = 'gallery-tools';
+      const move = (step) => { photos.splice(index + step, 0, ...photos.splice(index, 1)); renderGallery(); markDirty(); };
+      const up = iconButton(`Move photo ${index + 1} earlier`, '↑', () => move(-1)); up.disabled = index === 0;
+      const down = iconButton(`Move photo ${index + 1} later`, '↓', () => move(1)); down.disabled = index === photos.length - 1;
+      tools.append(up, down, iconButton(`Remove photo ${index + 1}`, '✕', () => { photos.splice(index, 1); renderGallery(); markDirty(); }, 'danger'));
+      li.append(thumb, alt, tools);
+      return li;
+    }));
+  }
+  function renderMusic() {
+    const src = draft.music;
+    $('music-empty').hidden = Boolean(src);
+    $('music-player').hidden = !src;
+    if (src) { if ($('music-player').getAttribute('src') !== src) $('music-player').src = src; }
+    else $('music-player').removeAttribute('src');
+    $('music-clear').hidden = !src;
+    $('music-upload-label').textContent = src ? 'Replace audio' : 'Upload audio';
+  }
+
+  /* ---------- Field binding ---------- */
+  $('details-form').addEventListener('input', (event) => {
+    const input = event.target;
+    if (input.dataset.path) {
+      setPath(draft, input.dataset.path, input.dataset.bool !== undefined ? input.checked : input.value);
+      input.removeAttribute('aria-invalid');
+      if (input.dataset.path.startsWith('names')) renderBrand();
+      markDirty();
+    } else if (input.dataset.time) {
+      times[input.dataset.time] = input.value;
+      input.removeAttribute('aria-invalid');
+      markDirty();
+    }
+  });
+  $('details-form').addEventListener('submit', (event) => { event.preventDefault(); save(); });
+  $('add-color').addEventListener('click', () => {
+    draft.dressColors.push({color: '#9a7fb4', name: ''}); renderColors(); markDirty();
+    $('colors').lastElementChild?.querySelector('input:not([type=color])').focus();
+  });
+  $('add-schedule').addEventListener('click', () => {
+    draft.schedule.push(['', '', '']); renderSchedule(); markDirty();
+    $('schedule').lastElementChild?.querySelector('input').focus();
+  });
+
+  /* ---------- Uploads ---------- */
+  const slug = (name) => name.toLowerCase().replace(/\.[^.]+$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'file';
+  async function shrinkImage(file) {
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size < 1.5e6) return file;
+    try {
+      const bitmap = await createImageBitmap(file);
+      const scale = Math.min(1, 2400 / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(bitmap.width * scale); canvas.height = Math.round(bitmap.height * scale);
+      canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', .86));
+      return blob && blob.size < file.size ? new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', {type: 'image/jpeg'}) : file;
+    } catch { return file; }
+  }
+  async function upload(file, folder) {
+    const kind = folder === 'music' ? 'audio' : 'image';
+    if (!file.type.startsWith(`${kind}/`)) throw new Error(`${file.name} isn’t ${kind === 'audio' ? 'an audio file' : 'an image'}.`);
+    const ready = kind === 'image' ? await shrinkImage(file) : file;
+    if (ready.size > 25 * 1024 * 1024) throw new Error(`${file.name} is larger than 25 MB.`);
+    const ext = (ready.name.match(/\.([a-z0-9]+)$/i)?.[1] || ready.type.split('/')[1] || 'bin').toLowerCase();
+    const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${slug(ready.name)}.${ext}`;
+    const {error} = await db.storage.from(BUCKET).upload(path, ready, {contentType: ready.type, cacheControl: '31536000', upsert: false});
+    if (error) throw new Error(error.message === 'new row violates row-level security policy' ? 'This account can’t upload files.' : error.message);
+    const url = db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+    sessionUploads.add(url);
+    return url;
+  }
+  function progress(el, text, kind = '') { el.textContent = text; el.style.color = kind === 'error' ? 'var(--danger)' : ''; }
+
+  document.querySelectorAll('[data-upload]').forEach((input) => input.addEventListener('change', async () => {
+    const slot = input.dataset.upload, file = input.files[0];
+    const note = input.closest('.field').querySelector('.upload-progress');
+    if (!file) return;
+    progress(note, 'Uploading…');
+    try {
+      draft.envelopePhotos[slot].src = await upload(file, 'envelope');
+      renderEnvelope(); markDirty(); progress(note, 'Uploaded. Save to publish it.');
+    } catch (error) { progress(note, error.message, 'error'); }
+    input.value = '';
+  }));
+  document.querySelectorAll('[data-clear]').forEach((button) => button.addEventListener('click', () => {
+    draft.envelopePhotos[button.dataset.clear].src = '';
+    renderEnvelope(); markDirty();
+    button.closest('.field').querySelector('.upload-progress').textContent = 'The card will show the cat illustration instead.';
+  }));
+
+  async function addGalleryFiles(files) {
+    const list = [...files].filter((file) => file.type.startsWith('image/'));
+    if (!list.length) { progress($('gallery-progress'), 'Choose image files.', 'error'); return; }
+    const failures = [];
+    for (const [index, file] of list.entries()) {
+      progress($('gallery-progress'), `Uploading ${index + 1} of ${list.length}…`);
+      try { draft.photos.push({src: await upload(file, 'gallery'), alt: ''}); renderGallery(); markDirty(); }
+      catch (error) { failures.push(error.message); }
+    }
+    if (failures.length) progress($('gallery-progress'), failures.join(' '), 'error');
+    else progress($('gallery-progress'), `${list.length === 1 ? 'Photo' : 'Photos'} added. Describe each one, then save.`);
+  }
+  $('gallery-input').addEventListener('change', (event) => { addGalleryFiles(event.target.files); event.target.value = ''; });
+  const drop = $('gallery-drop');
+  drop.addEventListener('dragover', (event) => { event.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', (event) => { event.preventDefault(); drop.classList.remove('over'); addGalleryFiles(event.dataTransfer.files); });
+
+  $('music-input').addEventListener('change', async (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+    progress($('music-progress'), 'Uploading…');
+    try { draft.music = await upload(file, 'music'); renderMusic(); markDirty(); progress($('music-progress'), 'Uploaded. Save to publish it.'); }
+    catch (error) { progress($('music-progress'), error.message, 'error'); }
+    event.target.value = '';
+  });
+  $('music-clear').addEventListener('click', () => { draft.music = ''; renderMusic(); markDirty(); progress($('music-progress'), ''); });
+
+  /* ---------- Validate & save ---------- */
+  function validate() {
+    const problems = [];
+    const flag = (input, message) => { input.setAttribute('aria-invalid', 'true'); problems.push([input, message]); };
+    for (const input of document.querySelectorAll('[data-path="names.0"],[data-path="names.1"]')) if (!input.value.trim()) flag(input, 'Enter both names.');
+    if (!validZone(draft.timeZone)) flag($('time-zone'), 'Choose a valid time zone, like Asia/Kolkata.');
+    for (const input of document.querySelectorAll('[data-url]')) {
+      if (!input.value.trim()) continue;
+      try { if (new URL(input.value.trim()).protocol !== 'https:') throw 0; } catch { flag(input, 'Links must start with https://.'); }
+    }
+    const email = document.querySelector('[data-email]');
+    if (email.value.trim() && !/^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]+$/.test(email.value.trim())) flag(email, 'Check the reply email address.');
+    const start = times['reception.starts'], end = times['reception.ends'];
+    if (start && end && end <= start) flag(document.querySelector('[data-time="reception.ends"]'), 'The reception must end after it starts.');
+    return problems;
+  }
+  const mediaUrls = (details) => [details.envelopePhotos?.back?.src, details.envelopePhotos?.front?.src, details.music, ...(details.photos || []).map((photo) => photo.src)]
+    .filter((url) => typeof url === 'string' && url.startsWith(publicPrefix));
+  async function save() {
+    const problems = validate();
+    if (problems.length) {
+      setStatus('error', problems[0][1]);
+      problems[0][0].focus();
+      return;
+    }
+    setStatus('saving', 'Saving…');
+    $('save').disabled = true;
+    const details = clone(draft);
+    for (const [path, local] of Object.entries(times)) setPath(details, path, localToIso(local, details.timeZone));
+    details.names = details.names.map((name) => name.trim());
+    for (const key of ['rsvpUrl', 'guestbookUrl', 'replyEmail']) details[key] = (details[key] || '').trim();
+    details.dressColors = details.dressColors.filter((swatch) => swatch.color);
+    details.schedule = details.schedule.filter(([time, text]) => time || text?.trim()).map(([time, text, icon]) => icon ? [time, text.trim(), icon] : [time, text.trim()]);
+    const {error} = await db.from('wedding').upsert({id: 1, details});
+    if (error) {
+      console.error(error);
+      setStatus('error', error.code === '42501' ? 'This account isn’t allowed to edit the card.' : `Couldn’t save: ${error.message}`);
+      return;
+    }
+    const keep = new Set(mediaUrls(details));
+    const unused = [...new Set([...mediaUrls(saved), ...sessionUploads])].filter((url) => !keep.has(url));
+    if (unused.length) {
+      const {error: removeError} = await db.storage.from(BUCKET).remove(unused.map((url) => decodeURIComponent(url.slice(publicPrefix.length))));
+      if (removeError) console.warn('Unused files could not be removed:', removeError);
+    }
+    sessionUploads.clear();
+    saved = normalise(details);
+    setStatus('ok', `Saved at ${new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})}. The card is updated.`);
+  }
+  $('save').addEventListener('click', save);
+  $('discard').addEventListener('click', () => {
+    if (!confirm('Undo all unsaved changes?')) return;
+    draft = clone(saved); render(); setStatus('saved', 'Changes undone');
+  });
+  addEventListener('keydown', (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's' && !$('app').hidden) { event.preventDefault(); if (!$('save').disabled) save(); }
+  });
+
+  /* ---------- Tabs ---------- */
+  const tabs = ['details', 'replies', 'account'];
+  function selectTab(name, focus = false) {
+    for (const tab of tabs) {
+      const button = $(`tab-${tab}`), active = tab === name;
+      button.setAttribute('aria-selected', String(active)); button.tabIndex = active ? 0 : -1;
+      $(`view-${tab}`).hidden = !active;
+    }
+    $('savebar').hidden = name !== 'details';
+    if (focus) $(`tab-${name}`).focus();
+    if (name === 'replies') loadReplies();
+  }
+  for (const [index, tab] of tabs.entries()) {
+    $(`tab-${tab}`).addEventListener('click', () => selectTab(tab));
+    $(`tab-${tab}`).addEventListener('keydown', (event) => {
+      const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+      if (step) selectTab(tabs[(index + step + tabs.length) % tabs.length], true);
+    });
+  }
+  const navLinks = [...document.querySelectorAll('.section-nav a')];
+  if ('IntersectionObserver' in window) {
+    const seen = new Map();
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) seen.set(entry.target.id, entry.isIntersecting);
+      const current = navLinks.find((link) => seen.get(link.hash.slice(1)));
+      navLinks.forEach((link) => link.setAttribute('aria-current', String(link === current)));
+    }, {rootMargin: '-90px 0px -55% 0px'});
+    document.querySelectorAll('#details-form > section').forEach((section) => observer.observe(section));
+  }
+
+  /* ---------- Replies ---------- */
+  const when = (iso) => new Date(iso).toLocaleString([], {day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'});
+  let rsvps = [];
+  async function loadReplies() {
+    const [rsvpResult, wishResult] = await Promise.all([
+      db.from('rsvps').select('id,name,attending,created_at').order('created_at', {ascending: false}),
+      db.from('wishes').select('id,name,message,created_at').order('created_at', {ascending: false})
+    ]);
+    renderRsvps(rsvpResult); renderWishes(wishResult);
+  }
+  function errorNote(text) { const p = document.createElement('p'); p.className = 'message error'; p.textContent = text; return p; }
+  function renderRsvps({data, error}) {
+    if (error) { $('rsvp-body').replaceChildren(errorNote(`RSVPs couldn’t load: ${error.message}`)); return; }
+    rsvps = data;
+    $('export-rsvps').disabled = !data.length;
+    const yes = data.filter((r) => r.attending).length;
+    $('reply-count').textContent = data.length; $('reply-count').hidden = !data.length;
+    $('rsvp-summary').hidden = !data.length;
+    $('rsvp-summary').innerHTML = `<span><b>${yes}</b>attending</span><span><b>${data.length - yes}</b>can’t make it</span>`;
+    if (!data.length) {
+      const empty = document.createElement('p'); empty.className = 'empty';
+      empty.textContent = 'No RSVPs yet. Replies from the card’s “Confirm attendance” form appear here.';
+      $('rsvp-body').replaceChildren(empty); return;
+    }
+    const wrap = document.createElement('div'); wrap.className = 'table-wrap';
+    const table = document.createElement('table');
+    table.innerHTML = '<thead><tr><th scope="col">Name</th><th scope="col">Response</th><th scope="col">Received</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>';
+    const body = table.createTBody();
+    for (const rsvp of data) {
+      const row = body.insertRow();
+      row.insertCell().textContent = rsvp.name;
+      const pill = document.createElement('span'); pill.className = rsvp.attending ? 'pill-yes' : 'pill-no'; pill.textContent = rsvp.attending ? 'Attending' : 'Can’t attend';
+      row.insertCell().append(pill);
+      row.insertCell().textContent = when(rsvp.created_at);
+      const cell = row.insertCell(); cell.className = 'actions';
+      const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'btn danger small'; remove.textContent = 'Delete';
+      remove.setAttribute('aria-label', `Delete RSVP from ${rsvp.name}`);
+      remove.addEventListener('click', async () => {
+        if (!confirm(`Delete the RSVP from ${rsvp.name}?`)) return;
+        remove.disabled = true;
+        const {error} = await db.from('rsvps').delete().eq('id', rsvp.id);
+        if (error) { remove.disabled = false; alert(`Couldn’t delete: ${error.message}`); } else loadReplies();
+      });
+      cell.append(remove);
+    }
+    wrap.append(table); $('rsvp-body').replaceChildren(wrap);
+  }
+  function renderWishes({data, error}) {
+    if (error) { $('wish-body').replaceChildren(errorNote(`Wishes couldn’t load: ${error.message}`)); return; }
+    if (!data.length) {
+      const empty = document.createElement('p'); empty.className = 'empty';
+      empty.textContent = 'No wishes yet. Messages from the card’s guestbook appear here.';
+      $('wish-body').replaceChildren(empty); return;
+    }
+    const list = document.createElement('ul'); list.className = 'wish-list';
+    for (const wish of data) {
+      const li = document.createElement('li');
+      const head = document.createElement('header');
+      const name = document.createElement('strong'); name.textContent = wish.name;
+      const time = document.createElement('time'); time.dateTime = wish.created_at; time.textContent = when(wish.created_at);
+      const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'btn danger small'; remove.textContent = 'Delete';
+      remove.setAttribute('aria-label', `Delete wish from ${wish.name}`);
+      remove.addEventListener('click', async () => {
+        if (!confirm(`Delete the wish from ${wish.name}? It will disappear from the card.`)) return;
+        remove.disabled = true;
+        const {error} = await db.from('wishes').delete().eq('id', wish.id);
+        if (error) { remove.disabled = false; alert(`Couldn’t delete: ${error.message}`); } else loadReplies();
+      });
+      const text = document.createElement('p'); text.textContent = wish.message;
+      head.append(name, time, remove); li.append(head, text); list.append(li);
+    }
+    $('wish-body').replaceChildren(list);
+  }
+  $('export-rsvps').addEventListener('click', () => {
+    const cell = (value) => `"${String(value).replace(/"/g, '""')}"`;
+    const lines = [['Name', 'Response', 'Received'], ...rsvps.map((r) => [r.name, r.attending ? 'Attending' : 'Can’t attend', new Date(r.created_at).toISOString()])];
+    const file = URL.createObjectURL(new Blob(['\ufeff' + lines.map((line) => line.map(cell).join(',')).join('\r\n')], {type: 'text/csv;charset=utf-8'}));
+    const link = Object.assign(document.createElement('a'), {href: file, download: 'rsvps.csv'});
+    document.body.append(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(file), 1000);
+  });
+
+  /* ---------- Account ---------- */
+  $('password-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget, message = $('password-message');
+    const password = form.elements.password.value, confirmValue = form.elements.confirm.value;
+    message.className = 'message error';
+    if (password.length < 10) { message.textContent = 'Use at least 10 characters.'; form.elements.password.focus(); return; }
+    if (password !== confirmValue) { message.textContent = 'The passwords don’t match.'; form.elements.confirm.focus(); return; }
+    const button = form.querySelector('button'); button.disabled = true; message.className = 'message'; message.textContent = 'Updating…';
+    const {error} = await db.auth.updateUser({password});
+    button.disabled = false;
+    if (error) { message.className = 'message error'; message.textContent = `Couldn’t change the password: ${error.message}`; return; }
+    form.reset(); message.className = 'message ok'; message.textContent = 'Password changed.';
+  });
+
+  /* ---------- Sign in / out ---------- */
+  $('signin-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget, message = $('signin-message');
+    const email = form.elements.email.value.trim(), password = form.elements.password.value;
+    if (!email || !password) { message.textContent = 'Enter your email and password.'; (email ? form.elements.password : form.elements.email).focus(); return; }
+    const button = form.querySelector('button'); button.disabled = true; button.textContent = 'Signing in…'; message.textContent = '';
+    const {error} = await db.auth.signInWithPassword({email, password});
+    button.disabled = false; button.textContent = 'Sign in';
+    if (error) {
+      message.textContent = /invalid login/i.test(error.message) ? 'That email and password don’t match.' : `Couldn’t sign in: ${error.message}`;
+      form.elements.password.select();
+      return;
+    }
+    form.reset();
+    await start();
+  });
+  $('sign-out').addEventListener('click', async () => {
+    if (['dirty', 'error'].includes(status) && !confirm('You have unsaved changes. Sign out anyway?')) return;
+    await db.auth.signOut();
+    status = 'saved';
+    showOnly('signin');
+    $('signin-form').elements.email.focus();
+  });
+
+  async function start() {
+    const {data: {session}} = await db.auth.getSession();
+    if (!session) { showOnly('signin'); $('signin-form').elements.email.focus(); return; }
+    const {data: isAdmin, error: adminError} = await db.rpc('is_admin');
+    if (adminError || !isAdmin) {
+      await db.auth.signOut();
+      showOnly('signin');
+      $('signin-message').textContent = adminError ? `Couldn’t check access: ${adminError.message}` : 'This account can’t edit the invitation.';
+      return;
+    }
+    const {data, error} = await db.from('wedding').select('details').eq('id', 1).maybeSingle();
+    if (error) {
+      $('setup-error-text').textContent = `The wedding details couldn’t load: ${error.message}`;
+      showOnly('setup-error'); return;
+    }
+    saved = normalise(data?.details);
+    draft = clone(saved);
+    $('account-email').textContent = session.user.email;
+    render();
+    setStatus('saved', 'All changes saved');
+    showOnly('app');
+    db.from('rsvps').select('id', {count: 'exact', head: true}).then(({count}) => {
+      if (count) { $('reply-count').textContent = count; $('reply-count').hidden = false; }
+    });
+  }
+  start();
+</script>
+</body>
+</html>
