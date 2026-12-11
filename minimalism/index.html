@@ -11,6 +11,9 @@ FORM: Section proportions and motion follow the Minimalism reference; art, colou
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#e9e1ef">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="robots" content="noindex">
 <title>Wedding Invitation</title>
 <style>
@@ -84,7 +87,8 @@ FORM: Section proportions and motion follow the Minimalism reference; art, colou
   .envelope-front{z-index:30;overflow:hidden;clip-path:polygon(0 0,50% 60%,100% 0,100% 100%,0 100%);background:linear-gradient(150deg,#987cb0 0%,#6e5489 53%,#83649c 100%)}
   .envelope-front::after{content:"";position:absolute;inset:0;clip-path:polygon(0 100%,46% 35%,54% 35%,100% 100%);background:linear-gradient(28deg,#6e5488,#9a80b1 95%)}
   .envelope-stamp{position:absolute;z-index:31;display:grid;place-items:center;top:75.9%;left:50%;translate:-50% -50%;width:17%;aspect-ratio:1;border:3px double #6f4f33;border-radius:50% 47% 50% 46%;background:#dfbf92;color:#69462f;box-shadow:0 4px 7px #3b2a46a0}
-  .envelope-stamp svg{width:62%}
+  .envelope-stamp svg{width:62%;overflow:visible}
+  .stamp-heart{fill:#e8789f;stroke:#fff3f6;stroke-width:1.2;transform-box:fill-box;transform-origin:50% 60%}
   .hero-heading{margin-top:24%;width:100%}
   .hero h1{position:relative;display:flex;flex-direction:column;align-items:center;gap:19px}
   .hero h1:focus{outline:none}
@@ -359,7 +363,9 @@ FORM: Section proportions and motion follow the Minimalism reference; art, colou
     .gift-sparkle{animation:sparkle 2s ease-in-out infinite paused}
     .gift-sparkle.s2{animation-delay:.6s}.gift-sparkle.s3{animation-delay:1.2s}.gift-sparkle.s4{animation-delay:1.7s}
     .gift-hint{animation:hint-pulse 2s ease-in-out infinite paused}
-    .atmosphere-live .motes svg,.atmosphere-live .float,.hero.atmosphere-live:not(.photo-opening) .letter,.atmosphere-live .gift-bob,.atmosphere-live .gift-shadow,.atmosphere-live .gift-sparkle,.atmosphere-live .gift-hint{animation-play-state:running}
+    .stamp-heart{animation:heartbeat 1.6s ease-in-out infinite paused}
+    @keyframes heartbeat{0%,40%,100%{transform:scale(1);opacity:.88}14%{transform:scale(1.18);opacity:1}26%{transform:scale(1.04);opacity:.94}32%{transform:scale(1.14);opacity:1}}
+    .atmosphere-live .stamp-heart,    .atmosphere-live .motes svg,.atmosphere-live .float,.hero.atmosphere-live:not(.photo-opening) .letter,.atmosphere-live .gift-bob,.atmosphere-live .gift-shadow,.atmosphere-live .gift-sparkle,.atmosphere-live .gift-hint{animation-play-state:running}
     .gift:is(:hover,:focus-visible) .gift-box{animation:box-pop .7s cubic-bezier(.34,1.56,.64,1) forwards}
     .gift:is(:hover,:focus-visible) .d1{animation:decor-fly 1.6s ease-in-out infinite;--fx:-6px;--fy:-28px;--tx:-14px;--ty:-55px}
     .gift:is(:hover,:focus-visible) .d2{animation:decor-fly 1.8s ease-in-out .15s infinite;--fx:6px;--fy:-30px;--tx:14px;--ty:-60px}
@@ -422,6 +428,11 @@ FORM: Section proportions and motion follow the Minimalism reference; art, colou
       <path d="M4 72c-2 12 20 13 28 5m120-5c2 12-20 13-28 5" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
       <path d="M17 76c-4-14 4-23 13-31 6-7 7-10 6-16l-2-14 13 8 9 0 9-11 0 15c7 5 7 13 3 19-4 5-10 6-15 6l-4 21c7 1 7 7 1 8H25c-4 0-7-2-8-5Zm122 0c4-14-4-23-13-31-6-7-7-10-6-16l2-14-13 8-9 0-9-11v15c-7 5-7 13-3 19 4 5 10 6 15 6l4 21c-7 1-7 7-1 8h25c4 0 7-2 8-5Z" fill="currentColor"/>
       <path d="M78 26c-8-4-12-11-8-14 3-2 6 0 8 2 2-2 5-4 8-2 4 3 0 10-8 14Z" fill="#c79691"/>
+      <path d="M59 37q3 2 6-1m26 0q3 3 6 1M37 72q8-11 1-19m81 19q-8-11-1-19" fill="none" stroke="var(--cat-detail,#eee1ef)" stroke-width="1.5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="cat-pair-stamp" viewBox="0 0 156 89">
+      <path d="M4 72c-2 12 20 13 28 5m120-5c2 12-20 13-28 5" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+      <path d="M17 76c-4-14 4-23 13-31 6-7 7-10 6-16l-2-14 13 8 9 0 9-11 0 15c7 5 7 13 3 19-4 5-10 6-15 6l-4 21c7 1 7 7 1 8H25c-4 0-7-2-8-5Zm122 0c4-14-4-23-13-31-6-7-7-10-6-16l2-14-13 8-9 0-9-11v15c-7 5-7 13-3 19 4 5 10 6 15 6l4 21c-7 1-7 7-1 8h25c4 0 7-2 8-5Z" fill="currentColor"/>
       <path d="M59 37q3 2 6-1m26 0q3 3 6 1M37 72q8-11 1-19m81 19q-8-11-1-19" fill="none" stroke="var(--cat-detail,#eee1ef)" stroke-width="1.5" stroke-linecap="round"/>
     </symbol>
     <symbol id="star" viewBox="0 0 24 24"><path d="M12 0c1.7 7.4 4.7 10.3 12 12-7.3 1.7-10.3 4.6-12 12C10.3 16.6 7.3 13.7 0 12 7.3 10.3 10.3 7.4 12 0Z" fill="currentColor"/></symbol>
@@ -511,7 +522,7 @@ FORM: Section proportions and motion follow the Minimalism reference; art, colou
         <svg viewBox="0 0 620 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#art-moon"/></svg>
       </div>
       <div class="envelope-front"></div>
-      <div class="envelope-stamp" aria-hidden="true"><svg viewBox="0 0 156 89"><use href="#cat-pair"/></svg></div>
+      <div class="envelope-stamp" aria-hidden="true"><svg viewBox="0 0 156 89"><use href="#cat-pair-stamp"/><g transform="translate(78 20) scale(1.45) translate(-78 -20)"><path class="stamp-heart" d="M78 30c-11-5-16-15-11-19 4-3 8 0 11 3 3-3 7-6 11-3 5 4 0 14-11 19Z"/></g></svg></div>
       <span class="decor envelope-sprig-right" aria-hidden="true"><span class="float" style="--dur:5s"><img src="flowers/lavender-spray-2.webp" alt="" decoding="async"></span></span>
     </div>
     <div class="hero-heading">
