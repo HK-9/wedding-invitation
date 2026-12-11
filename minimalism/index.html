@@ -181,6 +181,7 @@ FORM: Section proportions and motion follow the Minimalism reference; art, colou
   .venue h3{font:700 16px/1.3 var(--serif);letter-spacing:.03em;text-transform:uppercase}
   .venue p{max-width:250px;margin-top:8px;font-size:12px;line-height:1.65;color:#463457b8;white-space:pre-line;overflow-wrap:anywhere}
   .venue-art{width:100%;max-width:338px;height:auto;margin-top:12px;border-radius:15px;box-shadow:0 4px 10px #4634571f}
+  .venue-map{display:block;width:338px;max-width:100%;height:268px;margin:12px auto 0;border:1px solid var(--ink);border-radius:15px;background:var(--light);box-shadow:0 4px 10px #4634571f}
   .directions{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:8px;padding:8px 20px;border-radius:999px;color:#463457b8;font-size:.875rem;font-weight:600;text-decoration:none;transition:transform .2s var(--ease)}
   .directions:hover{transform:scale(1.03);color:var(--ink)}
   .directions svg{width:16px;height:16px;flex:none}
@@ -329,7 +330,7 @@ FORM: Section proportions and motion follow the Minimalism reference; art, colou
     .times dd{font-size:20px}.countdown p{font-size:1.125rem}
     .calendar table{width:330px}.calendar th{font-size:11px}.calendar td{height:34px;font-size:13px}
     .calendar .marked{width:30px;height:28px;font-size:12px}
-    .venue p{max-width:440px;font-size:14px}.venue-art{max-width:560px}.directions{font-size:1rem}
+    .venue p{max-width:440px;font-size:14px}.venue-art{max-width:560px}.venue-map{width:560px;height:380px}.directions{font-size:1rem}
     .dress-section{gap:20px;padding:48px 40px}.dress-section h2{font-size:26px}.dress-section p{font-size:1rem}
     .swatches{gap:24px}.swatches li{width:48px;height:48px}
     .timeline{gap:40px 32px}.tl-time{font-size:17px}.tl-text{font-size:15px}
@@ -595,13 +596,15 @@ we invite you to our wedding</p>
       <h3>Wedding ceremony venue</h3>
       <p><span data-place="ceremony">[Ceremony venue]</span>
 <span data-address="ceremony">[Street address, city]</span></p>
+      <iframe class="venue-map" data-venue-map="ceremony" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Map of the ceremony venue" hidden></iframe>
       <a class="directions" data-map="ceremony" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#pin"/></svg><span>Get directions</span></a>
     </div>
     <div class="venue">
       <h3>Wedding reception venue</h3>
       <p><span data-place="reception">[Reception venue]</span>
 <span data-address="reception">[Street address, city]</span></p>
-      <svg class="venue-art" viewBox="0 0 560 300" role="img" aria-label="Illustrated map with a pin marking the reception"><use href="#art-map"/></svg>
+      <svg class="venue-art" data-venue-art="reception" viewBox="0 0 560 300" role="img" aria-label="Illustrated map with a pin marking the reception"><use href="#art-map"/></svg>
+      <iframe class="venue-map" data-venue-map="reception" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Map of the reception venue" hidden></iframe>
       <a class="directions" data-map="reception" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#pin"/></svg><span>Get directions</span></a>
     </div>
   </section>
@@ -873,8 +876,22 @@ we invite you to our wedding</p>
     const address = document.querySelector(`[data-address="${key}"]`);
     address.textContent = WEDDING[key].address;
     address.hidden = !WEDDING[key].address;
+    // Real map from the saved address; the untouched sample placeholders keep the illustration.
+    const real = (value) => {
+      const text = (value || '').replace(/[[\]]/g, '').replace(/\s+/g, ' ').replace(/^[\s,]+|[\s,]+$/g, '');
+      return /^(street address, city|ceremony venue|reception venue)$/i.test(text) ? '' : text;
+    };
+    const place = real(WEDDING[key].address) ? [real(WEDDING[key].venue), real(WEDDING[key].address)].filter(Boolean).join(', ') : '';
+    const frame = document.querySelector(`[data-venue-map="${key}"]`);
+    if (place) {
+      frame.src = `https://www.google.com/maps?q=${encodeURIComponent(place)}&output=embed`;
+      frame.title = `Map of ${real(WEDDING[key].venue) || `the ${key} venue`}`;
+      frame.hidden = false;
+      const art = document.querySelector(`[data-venue-art="${key}"]`);
+      art?.setAttribute('hidden', '');
+    }
     const link = document.querySelector(`[data-map="${key}"]`);
-    const url = siteUrl(WEDDING[key].map);
+    const url = siteUrl(WEDDING[key].map) || (place ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(place)}` : null);
     if (url) { link.href = url; link.hidden = false; }
   }
   $('dress-code').textContent = WEDDING.dressCode;

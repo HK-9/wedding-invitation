@@ -149,6 +149,9 @@
   .upload-progress{font-size:.8125rem;color:var(--accent)}
   .music-now{display:grid;gap:.625rem}
   .music-now audio{width:100%;max-width:420px}
+  .map-preview{margin-top:1rem}
+  .map-preview iframe{display:block;width:100%;max-width:420px;height:200px;border:1px solid var(--line);border-radius:12px;background:var(--light)}
+  .map-preview iframe:not([hidden])+.hint{display:none}
 
   /* Save bar */
   .savebar{position:fixed;left:0;right:0;bottom:0;z-index:20;border-top:1px solid var(--line-soft);background:var(--paper);box-shadow:0 -8px 24px -20px #46345766}
@@ -270,8 +273,9 @@
         </div>
         <div class="row two">
           <label class="field"><span>Address</span><input data-path="ceremony.address" maxlength="200"></label>
-          <label class="field"><span>Directions link</span><input type="url" data-path="ceremony.map" data-url placeholder="https://maps.google.com/…"></label>
+          <label class="field"><span>Directions link</span><input type="url" data-path="ceremony.map" data-url placeholder="Optional. Built from the address if empty"></label>
         </div>
+        <div class="map-preview" data-map-preview="ceremony"><iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Ceremony map preview" hidden></iframe><p class="hint">Add the venue address to show a map on the card.</p></div>
         <hr class="divider">
         <h3>Reception</h3>
         <div class="row two" style="margin-top:.75rem">
@@ -281,8 +285,9 @@
         <div class="row three">
           <label class="field"><span>Venue</span><input data-path="reception.venue" maxlength="120"></label>
           <label class="field"><span>Address</span><input data-path="reception.address" maxlength="200"></label>
-          <label class="field"><span>Directions link</span><input type="url" data-path="reception.map" data-url placeholder="https://…"></label>
+          <label class="field"><span>Directions link</span><input type="url" data-path="reception.map" data-url placeholder="Optional. Built from the address if empty"></label>
         </div>
+        <div class="map-preview" data-map-preview="reception"><iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Reception map preview" hidden></iframe><p class="hint">Add the venue address to show a map on the card.</p></div>
       </section>
 
       <section class="panel" id="sec-dress" aria-labelledby="h-dress">
@@ -508,7 +513,23 @@
       input.value = times[input.dataset.time] = isoToLocal(getPath(draft, input.dataset.time), zone);
       input.removeAttribute('aria-invalid');
     }
-    renderColors(); renderSchedule(); renderEnvelope(); renderGallery(); renderMusic(); renderBrand();
+    renderColors(); renderSchedule(); renderEnvelope(); renderGallery(); renderMusic(); renderBrand(); renderMaps();
+  }
+  // Same rule as the card: strip brackets; untouched sample placeholders count as empty.
+  const realText = (value) => {
+    const text = (value || '').replace(/[[\]]/g, '').replace(/\s+/g, ' ').replace(/^[\s,]+|[\s,]+$/g, '');
+    return /^(street address, city|ceremony venue|reception venue)$/i.test(text) ? '' : text;
+  };
+  let mapTimer;
+  function renderMaps() {
+    for (const key of ['ceremony', 'reception']) {
+      const frame = document.querySelector(`[data-map-preview="${key}"] iframe`);
+      const address = realText(draft[key].address);
+      const place = address ? [realText(draft[key].venue), address].filter(Boolean).join(', ') : '';
+      const src = place ? `https://www.google.com/maps?q=${encodeURIComponent(place)}&output=embed` : '';
+      if (frame.getAttribute('src') !== src) { if (src) frame.src = src; else frame.removeAttribute('src'); }
+      frame.hidden = !src;
+    }
   }
   function initials() {
     const letters = draft.names.map((name) => (name.trim().match(/\p{L}/u) || [''])[0].toUpperCase());
@@ -627,6 +648,7 @@
       setPath(draft, input.dataset.path, input.dataset.bool !== undefined ? input.checked : input.value);
       input.removeAttribute('aria-invalid');
       if (input.dataset.path.startsWith('names')) renderBrand();
+      if (/^(ceremony|reception)\.(venue|address)$/.test(input.dataset.path)) { clearTimeout(mapTimer); mapTimer = setTimeout(renderMaps, 700); }
       markDirty();
     } else if (input.dataset.time) {
       times[input.dataset.time] = input.value;

@@ -54,6 +54,14 @@ Fields (as stored in the `wedding.details` JSON)
    turning off preview mode does not remove them.
 
 2. Optional settings:
+   - Venue maps: each venue shows a live Google Maps embed built from its
+     venue name and address (no API key). While an address is empty or
+     still the sample "[Street address, city]", the card shows the
+     illustrated map instead. "Get directions" uses the event's `map` link
+     if you set one, otherwise a Google Maps directions link to the address.
+     The admin shows the same map under each address as you type.
+     Note: the card now loads content from Google (maps.google.com), which
+     can set cookies and see the visitor's IP address when the map loads.
    - Add HTTPS directions links to each event's `map`.
    - RSVPs and wishes are saved to Supabase unless you set an HTTPS RSVP
      form link (`rsvpUrl`) or guestbook link (`guestbookUrl`). A
