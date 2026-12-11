@@ -4,6 +4,11 @@ The card reads its details from Supabase (project "wedding-invitation",
 region ap-south-1). Edit them in admin.html; the inline SAMPLE_WEDDING in
 index.html is only a fallback for when Supabase can't be reached.
 
+Live on GitHub Pages (repo HK-9/wedding-invitation, branch main, / root):
+  Card:  https://hk-9.github.io/wedding-invitation/minimalism/
+  Admin: https://hk-9.github.io/wedding-invitation/minimalism/admin.html
+Pushing to main republishes both within a minute or two.
+
 Admin panel (admin.html)
 
 1. Open admin.html on your hosted site (or through a local web server) and
