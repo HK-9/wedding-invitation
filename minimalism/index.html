@@ -1290,6 +1290,39 @@ we invite you to our wedding</p>
   }
   motion.addEventListener('change', syncMotion);
 
+  // After opening, drift down the invitation slowly; any guest input (except the music button) hands control back.
+  const AUTO_SCROLL_SPEED = 0.032; // px per ms, about 32px a second
+  const autoScrollStopEvents = ['wheel','touchstart','pointerdown','keydown'];
+  let autoScroll = null;
+  function stopAutoScroll(event) {
+    if (!autoScroll || event?.target?.closest?.('#music')) return;
+    cancelAnimationFrame(autoScroll.frame); clearTimeout(autoScroll.timer); autoScroll = null;
+    for (const type of autoScrollStopEvents) removeEventListener(type, stopAutoScroll, true);
+  }
+  function startAutoScroll() {
+    stopAutoScroll();
+    if (!motionEnabled()) return;
+    autoScroll = {pos: scrollY, last: 0};
+    for (const type of autoScrollStopEvents) addEventListener(type, stopAutoScroll, {capture:true, passive:true});
+    autoScroll.timer = setTimeout(() => {
+      if (!autoScroll) return;
+      autoScroll.pos = scrollY;
+      const step = (now) => {
+        if (!autoScroll) return;
+        const dt = autoScroll.last ? Math.min(64, now - autoScroll.last) : 16;
+        autoScroll.last = now;
+        if (Math.abs(scrollY - autoScroll.pos) > 40) { stopAutoScroll(); return; } // scrolled by other means
+        if (!document.hidden && !dialogsOpen()) {
+          const max = document.documentElement.scrollHeight - innerHeight;
+          autoScroll.pos = Math.min(max, autoScroll.pos + dt * AUTO_SCROLL_SPEED);
+          window.scrollTo({top: autoScroll.pos, behavior: 'instant'});
+          if (autoScroll.pos >= max) { stopAutoScroll(); return; }
+        }
+        autoScroll.frame = requestAnimationFrame(step);
+      };
+      autoScroll.frame = requestAnimationFrame(step);
+    }, 2800);
+  }
   function renderCover() {
     clearTimeout(coverTimer);
     const isClosed = !location.hash || location.hash === '#cover';
@@ -1299,6 +1332,7 @@ we invite you to our wedding</p>
     $('invitation-hero').classList.remove('photo-opening');
     $('music').hidden = isClosed || !musicUsable();
     if (isClosed) {
+      stopAutoScroll();
       all('dialog').forEach((dialog) => { if (dialog.open) dialog.close(); });
       clearInterval(fadeTimer); audio?.pause();
       $('music-status').textContent = '';
@@ -1316,6 +1350,7 @@ we invite you to our wedding</p>
     if (cover.hidden || cover.classList.contains('closing')) return;
     startMusic({fromOpen: true});
     history.pushState(null,'','#invitation'); goToTop();
+    startAutoScroll();
     $('invitation').inert = false; document.body.style.overflow = '';
     $('invitation').classList.toggle('opening',motionEnabled());
     $('invitation-hero').classList.toggle('photo-opening',motionEnabled());
